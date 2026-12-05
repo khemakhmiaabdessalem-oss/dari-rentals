@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>داري — منصة كراء المنازل المجانية (نسخة 2)</title>
+  <title>داري Pro — منصة كراء المنازل المجانية (GPS + OpenStreetMap)</title>
 
-  <!-- خرائط Leaflet و OpenStreetMap المجانية بدون مفتاح API -->
+  <!-- مكتبة Leaflet المجانية للخرائط بدون مفتاح API -->
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -18,21 +18,21 @@
 
   <style>
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --line: #e2e8f0;
-      --brand: #1d4ed8;
-      --brand-dark: #1e40af;
-      --ok: #15803d;
-      --ok-bg: #dcfce7;
-      --busy: #b91c1c;
-      --busy-bg: #fee2e2;
-      --warn: #b45309;
-      --warn-bg: #fef3c7;
-      --radius: 14px;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-ink: #ffffff;
+      --amber: #d97706;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.1);
+      --shadow-lg: 0 20px 45px -12px rgba(15, 23, 42, 0.18);
     }
 
     * {
@@ -44,124 +44,181 @@
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
       background: var(--bg);
-      color: var(--ink);
-      line-height: 1.6;
-      padding-bottom: 50px;
+      color: var(--text);
+      line-height: 1.65;
+      padding-bottom: 60px;
     }
 
-    .wrap {
-      max-width: 1180px;
+    .container {
+      max-width: 1220px;
       margin: 0 auto;
-      padding: 0 16px;
+      padding: 0 18px;
     }
 
-    header.topbar {
-      background: linear-gradient(135deg, var(--brand-dark), var(--brand));
+    /* الهيدر الاحترافي */
+    .hero {
+      background: linear-gradient(125deg, #0f172a 0%, #0f766e 55%, #0d9488 100%);
       color: #fff;
-      padding: 22px 0;
+      padding: 28px 0 34px;
       box-shadow: var(--shadow);
     }
 
-    .topbar-inner {
+    .hero-top {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
+      gap: 16px;
+      margin-bottom: 22px;
     }
 
-    .topbar h1 {
-      font-size: 1.6rem;
-      font-weight: 800;
+    .brand-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 8px;
     }
 
-    .topbar p {
-      font-size: 0.9rem;
-      opacity: 0.92;
+    .hero h1 {
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: -0.01em;
     }
 
-    .nav-pills {
+    .hero p {
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 0.94rem;
+      margin-top: 4px;
+    }
+
+    .nav-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .pill-btn {
-      background: rgba(255, 255, 255, 0.16);
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.12);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      padding: 9px 16px;
-      border-radius: 10px;
-      font-size: 0.92rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 0.94rem;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.2s;
+      transition: all 0.2s ease;
     }
 
-    .pill-btn:hover {
-      background: rgba(255, 255, 255, 0.26);
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
     }
 
-    .pill-btn.active {
+    .nav-btn.active {
       background: #fff;
-      color: var(--brand-dark);
+      color: var(--primary-dark);
       border-color: #fff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
     }
 
-    .view {
+    /* شريط الإحصائيات */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.8rem;
+      opacity: 0.85;
+    }
+
+    .stat-box strong {
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    /* الأقسام والبطاقات */
+    .section {
       display: none;
-      margin-top: 22px;
+      margin-top: 26px;
     }
 
-    .view.active {
+    .section.active {
       display: block;
     }
 
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--line);
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 22px;
       box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
-    .panel-head {
+    .card-header {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
-    .panel-title {
-      font-size: 1.18rem;
+    .card-title {
+      font-size: 1.22rem;
       font-weight: 800;
     }
 
-    .note {
-      font-size: 0.84rem;
+    .muted {
       color: var(--muted);
+      font-size: 0.86rem;
     }
 
-    .row-2 {
+    .filter-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: 1fr 240px auto;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 760px) {
+      .filter-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 14px;
     }
 
-    .row-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 14px;
+    .field {
+      margin-bottom: 15px;
     }
 
-    .ctrl {
-      margin-bottom: 14px;
-    }
-
-    .ctrl label {
+    .field label {
       display: block;
       font-weight: 700;
       font-size: 0.9rem;
@@ -175,23 +232,33 @@
     textarea,
     input[type="file"] {
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 13px;
       border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 0.94rem;
+      border-radius: 11px;
+      font-size: 0.95rem;
       font-family: inherit;
       background: #fff;
-      color: var(--ink);
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.14);
     }
 
     input[readonly] {
-      background: #f1f5f9;
+      background: var(--surface-soft);
       color: #334155;
+      font-weight: 700;
       cursor: not-allowed;
     }
 
     textarea {
-      min-height: 88px;
+      min-height: 96px;
       resize: vertical;
     }
 
@@ -199,190 +266,253 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 10px 16px;
-      border-radius: 10px;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 11px;
       border: none;
-      font-size: 0.92rem;
+      font-size: 0.93rem;
       font-weight: 700;
       cursor: pointer;
-      transition: 0.2s;
+      transition: all 0.2s ease;
     }
 
-    .btn-main {
-      background: var(--brand);
-      color: #fff;
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
 
-    .btn-main:hover {
-      background: var(--brand-dark);
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-ink);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
     }
 
     .btn-amber {
-      background: #d97706;
+      background: var(--amber);
       color: #fff;
     }
 
-    .btn-red {
-      background: var(--busy);
+    .btn-amber:hover:not(:disabled) {
+      background: #b45309;
+    }
+
+    .btn-danger {
+      background: var(--danger);
       color: #fff;
     }
 
-    .btn-green {
-      background: var(--ok);
+    .btn-success {
+      background: var(--success);
       color: #fff;
     }
 
-    .btn-ghost {
+    .btn-outline {
       background: #fff;
-      color: var(--ink);
+      color: var(--text);
       border: 1px solid #cbd5e1;
     }
 
-    .btn-sm {
-      padding: 6px 12px;
-      font-size: 0.84rem;
+    .btn-outline:hover:not(:disabled) {
+      background: var(--surface-soft);
     }
 
-    #mapBox {
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      border-radius: 9px;
+    }
+
+    /* الخريطة */
+    #mapCanvas {
       width: 100%;
-      height: 370px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
+      height: 410px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
       z-index: 1;
     }
 
-    .cards-grid {
+    /* بطاقات المنازل */
+    .properties-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(315px, 1fr));
-      gap: 18px;
-      margin-top: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
     }
 
-    .home-card {
-      background: var(--card);
-      border: 1px solid var(--line);
+    .prop-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
       overflow: hidden;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .home-thumb {
-      width: 100%;
-      height: 190px;
-      object-fit: cover;
+    .prop-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .prop-cover-wrap {
+      position: relative;
+      height: 210px;
       background: #e2e8f0;
+      overflow: hidden;
     }
 
-    .home-content {
-      padding: 16px;
+    .prop-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-count-pill {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .prop-body {
+      padding: 18px;
       flex: 1;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
 
-    .tag {
-      display: inline-block;
-      padding: 3px 10px;
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      padding: 3px 11px;
       border-radius: 999px;
       font-size: 0.78rem;
-      font-weight: 700;
+      font-weight: 800;
     }
 
-    .tag-ok {
-      background: var(--ok-bg);
-      color: var(--ok);
+    .badge-ok {
+      background: #dcfce7;
+      color: #15803d;
     }
 
-    .tag-busy {
-      background: var(--busy-bg);
-      color: var(--busy);
+    .badge-busy {
+      background: #fee2e2;
+      color: #b91c1c;
     }
 
-    .tag-kind {
-      background: #dbeafe;
-      color: #1e40af;
+    .badge-type {
+      background: #e0f2fe;
+      color: #0369a1;
     }
 
-    .rates-strip {
+    .rates-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
-      background: #f8fafc;
-      border: 1px solid var(--line);
-      border-radius: 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       padding: 10px;
       text-align: center;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
-    .rates-strip strong {
+    .rates-grid strong {
       display: block;
-      color: var(--brand-dark);
-      font-size: 0.96rem;
+      color: var(--primary-dark);
+      font-size: 0.98rem;
     }
 
-    .thumbs-row {
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    /* حالة GPS */
+    .gps-panel {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .gps-panel.ok {
+      background: #f0fdf4;
+      border-color: #86efac;
+      color: #15803d;
+    }
+
+    .gps-panel.err {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+
+    .gps-help {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .thumbs {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       margin-top: 10px;
     }
 
-    .thumbs-row img {
-      width: 92px;
-      height: 68px;
+    .thumbs img {
+      width: 104px;
+      height: 76px;
       object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--line);
+      border-radius: 9px;
+      border: 1px solid var(--border);
     }
 
-    .gps-box {
-      margin-top: 8px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      background: #f8fafc;
-      border: 1px solid var(--line);
-    }
-
-    .gps-box.ok {
-      background: #f0fdf4;
-      border-color: #86efac;
-      color: var(--ok);
-    }
-
-    .gps-box.err {
-      background: #fef2f2;
-      border-color: #fca5a5;
-      color: var(--busy);
-    }
-
-    .calc-box {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
+    /* ملخص التسعير وبريدي موب */
+    .summary-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
       border-radius: 12px;
       padding: 14px;
-      margin: 12px 0;
+      margin: 14px 0;
     }
 
-    .rip-card {
-      background: var(--warn-bg);
-      border: 1px dashed #d97706;
-      border-radius: 10px;
-      padding: 12px;
+    .rip-box {
+      background: #fffbeb;
+      border: 1px dashed var(--amber);
+      border-radius: 12px;
+      padding: 12px 14px;
       margin: 10px 0 14px;
       font-size: 0.9rem;
     }
 
-    .dialog-backdrop {
+    /* النوافذ المنبثقة */
+    .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.62);
       display: none;
       align-items: center;
       justify-content: center;
@@ -390,37 +520,37 @@
       z-index: 9999;
     }
 
-    .dialog-backdrop.show {
+    .modal-overlay.open {
       display: flex;
     }
 
-    .dialog-card {
-      background: #fff;
+    .modal-dialog {
+      background: var(--surface);
       border-radius: var(--radius);
-      max-width: 550px;
+      max-width: 600px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
     }
 
-    .dialog-top {
+    .modal-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
 
-    .x-btn {
+    .modal-close {
       background: none;
       border: none;
-      font-size: 1.4rem;
+      font-size: 1.5rem;
       color: var(--muted);
       cursor: pointer;
     }
 
-    .table-box {
+    .table-wrap {
       overflow-x: auto;
     }
 
@@ -432,90 +562,138 @@
 
     th,
     td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--line);
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
       text-align: right;
     }
 
     th {
-      background: #f8fafc;
+      background: var(--surface-soft);
       font-weight: 800;
     }
 
-    .empty-box {
+    .empty-state {
       text-align: center;
-      padding: 36px 16px;
-      background: #fff;
+      padding: 40px 18px;
+      background: var(--surface);
       border: 1px dashed #cbd5e1;
       border-radius: var(--radius);
       color: var(--muted);
     }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      z-index: 10000;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <div>
-        <h1>داري — منصة كراء المنازل المجانية</h1>
-        <p>خرائط OpenStreetMap مجانية • توثيق GPS مباشر • بدون رسوم أو خدمات مدفوعة</p>
+  <header class="hero">
+    <div class="container">
+      <div class="hero-top">
+        <div>
+          <span class="brand-badge">منصة مجانية 100% • بدون خرائط أو خدمات مدفوعة</span>
+          <h1>داري Pro — كراء المنازل الموثّقة بـ GPS</h1>
+          <p>خرائط Leaflet و OpenStreetMap مجانية • توثيق إحداثيات GPS فعلي • حجز فوري بالدفع عند الاستلام أو بريدي موب</p>
+        </div>
+
+        <nav class="nav-bar" aria-label="الأقسام الرئيسية">
+          <button type="button" class="nav-btn active" data-section="browse">المنازل المتاحة</button>
+          <button type="button" class="nav-btn" data-section="add">+ إضافة منزل (GPS)</button>
+          <button type="button" class="nav-btn" data-section="owner">لوحة المالك والحجوزات</button>
+        </nav>
       </div>
-      <nav class="nav-pills" aria-label="التنقل الرئيسي">
-        <button type="button" class="pill-btn active" data-view="browse">المنازل المتاحة</button>
-        <button type="button" class="pill-btn" data-view="add">+ إضافة منزل (GPS)</button>
-        <button type="button" class="pill-btn" data-view="owner">لوحة المالك والحجوزات</button>
-      </nav>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <span>منازل متاحة الآن</span>
+          <strong id="statAvailable">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>منازل مشغولة (مخفية)</span>
+          <strong id="statBusy">0</strong>
+        </div>
+        <div class="stat-box">
+          <span>إجمالي الحجوزات</span>
+          <strong id="statBookings">0</strong>
+        </div>
+      </div>
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="container">
     <!-- 1. تصفح المنازل المتاحة فقط -->
-    <section id="view-browse" class="view active">
-      <div class="panel">
-        <div class="panel-head">
-          <span class="panel-title">المنازل المتاحة للكراء</span>
-          <span class="note">تُعرض المنازل ذات الحالة "متاح" فقط؛ المنازل المشغولة أو المحجوزة تُخفى تلقائياً من القائمة والخريطة.</span>
+    <section id="section-browse" class="section active">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">المنازل المتاحة للكراء حالياً</span>
+          <span class="muted">يتم عرض المنازل ذات الحالة «متاح» فقط — المنازل المشغولة أو المحجوزة تُخفى تلقائياً من القائمة والخريطة.</span>
         </div>
 
-        <div class="panel-head">
-          <div style="min-width: 210px; flex: 1; max-width: 320px;">
-            <select id="typeFilter" aria-label="تصفية حسب نوع المنزل">
-              <option value="ALL">كل الأنواع</option>
-              <option value="شقة">شقة</option>
-              <option value="فيلا">فيلا</option>
-              <option value="منزل ريفي">منزل ريفي</option>
-              <option value="استوديو">استوديو</option>
-            </select>
-          </div>
-          <button type="button" class="btn btn-ghost btn-sm" id="resetSampleBtn">
+        <div class="filter-grid">
+          <input
+            type="text"
+            id="searchKeyword"
+            placeholder="ابحث بالعنوان أو الوصف (مثال: فيلا، حديقة، وسط المدينة)..."
+            aria-label="بحث في المنازل المتاحة"
+          />
+          <select id="typeFilter" aria-label="تصفية حسب النوع">
+            <option value="ALL">كل أنواع المنازل</option>
+            <option value="شقة">شقة</option>
+            <option value="فيلا">فيلا</option>
+            <option value="منزل ريفي">منزل ريفي</option>
+            <option value="استوديو">استوديو</option>
+          </select>
+          <button type="button" class="btn btn-outline" id="resetDemoBtn">
             استعادة البيانات التجريبية
           </button>
         </div>
 
-        <h3 style="font-size: 1.04rem; margin-bottom: 10px;">خريطة المنازل المتاحة</h3>
-        <div id="mapBox"></div>
+        <h2 style="font-size: 1.06rem; margin-bottom: 10px;">الخريطة التفاعلية للمنازل المتاحة</h2>
+        <div id="mapCanvas"></div>
       </div>
 
-      <div id="availableCards" class="cards-grid"></div>
+      <div id="availableCards" class="properties-grid"></div>
     </section>
 
     <!-- 2. إضافة منزل جديد مع GPS مقفل -->
-    <section id="view-add" class="view">
-      <div class="panel">
-        <div class="panel-title" style="margin-bottom: 6px;">إضافة منزل جديد (توثيق GPS الفعلي)</div>
-        <p class="note" style="margin-bottom: 16px;">
-          يجب التقاط الإحداثيات من داخل المنزل فعلياً؛ حقول الإحداثيات مقفلة ولا يمكن إدخالها أو تعديلها يدوياً.
+    <section id="section-add" class="section">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">إضافة منزل جديد (توثيق الموقع الفعلي عبر GPS)</span>
+        </div>
+        <p class="muted" style="margin-bottom: 18px;">
+          يجب التقاط الإحداثيات من داخل المنزل فعلياً؛ حقول الإحداثيات مقفلة ولا يُسمح بتعديلها يدوياً أو تحريك الدبوس أثناء الإضافة.
         </p>
 
-        <form id="newHomeForm">
-          <div class="row-2">
-            <div class="ctrl">
+        <form id="addHomeForm">
+          <div class="grid-2">
+            <div class="field">
               <label for="homeTitle">عنوان المنزل *</label>
               <input type="text" id="homeTitle" required placeholder="مثال: شقة عائلية قرب المركز" />
             </div>
 
-            <div class="ctrl">
-              <label for="homeKind">نوع المنزل *</label>
-              <select id="homeKind" required>
+            <div class="field">
+              <label for="homeType">نوع المنزل *</label>
+              <select id="homeType" required>
                 <option value="شقة">شقة</option>
                 <option value="فيلا">فيلا</option>
                 <option value="منزل ريفي">منزل ريفي</option>
@@ -524,7 +702,7 @@
             </div>
           </div>
 
-          <div class="ctrl">
+          <div class="field">
             <label for="homeInitialStatus">الحالة الأولية للمنزل</label>
             <select id="homeInitialStatus">
               <option value="available">متاح (يظهر للباحثين عن الكراء)</option>
@@ -532,74 +710,83 @@
             </select>
           </div>
 
-          <div class="ctrl">
+          <div class="field">
             <label for="homeDesc">وصف المنزل والمرافق *</label>
-            <textarea id="homeDesc" required placeholder="اذكر عدد الغرف، الطابق، المواقف، أو أي تفاصيل مهمة للمستأجر..."></textarea>
+            <textarea id="homeDesc" required placeholder="اذكر عدد الغرف، الطابق، المواقف، التجهيزات، والقرب من الخدمات..."></textarea>
           </div>
 
-          <h3 style="font-size: 1.04rem; margin: 14px 0 10px;">الأسعار حسب فترات السنة (لليلة الواحدة بالدينار)</h3>
-          <div class="row-3">
-            <div class="ctrl">
+          <h3 style="font-size: 1.06rem; margin: 16px 0 10px;">الأسعار حسب فترات السنة (لليلة الواحدة بالدينار)</h3>
+          <div class="grid-3">
+            <div class="field">
               <label for="rateRegular">سعر الأيام العادية *</label>
-              <input type="number" id="rateRegular" min="1" required placeholder="3000" />
+              <input type="number" id="rateRegular" min="1" required placeholder="3500" />
             </div>
-            <div class="ctrl">
-              <label for="rateSummer">سعر الصيف *</label>
-              <input type="number" id="rateSummer" min="1" required placeholder="4800" />
+            <div class="field">
+              <label for="rateSummer">سعر فصل الصيف *</label>
+              <input type="number" id="rateSummer" min="1" required placeholder="5000" />
             </div>
-            <div class="ctrl">
+            <div class="field">
               <label for="rateHoliday">سعر العطل والأعياد *</label>
-              <input type="number" id="rateHoliday" min="1" required placeholder="5500" />
+              <input type="number" id="rateHoliday" min="1" required placeholder="6500" />
             </div>
           </div>
 
-          <div class="ctrl">
+          <div class="field">
             <label>التقاط موقع المنزل الآن عبر GPS *</label>
-            <p class="note">يُجلب موقعك الحالي عبر GPS مباشرة ولا يُسمح بتعديله يدوياً.</p>
-            <div style="margin-top: 8px;">
-              <button type="button" class="btn btn-amber" id="gpsCaptureBtn">
+            <p class="muted">يتم جلب الإحداثيات الفعلية لموقعك الحالي عبر المتصفح ولا يمكن تعديلها يدوياً.</p>
+            <div style="margin-top: 10px;">
+              <button type="button" class="btn btn-amber" id="gpsTriggerBtn">
                 التقاط موقع المنزل الآن عبر GPS
               </button>
             </div>
-            <div class="row-3" style="margin-top: 12px;">
+
+            <div class="grid-3" style="margin-top: 12px;">
               <div>
-                <label for="gpsLatOut">خط العرض (Latitude) — مقفل</label>
-                <input type="text" id="gpsLatOut" readonly placeholder="غير ملتقط بعد" />
+                <label for="gpsLat">خط العرض (Latitude) — مقفل</label>
+                <input type="text" id="gpsLat" readonly placeholder="غير ملتقط بعد" />
               </div>
               <div>
-                <label for="gpsLngOut">خط الطول (Longitude) — مقفل</label>
-                <input type="text" id="gpsLngOut" readonly placeholder="غير ملتقط بعد" />
+                <label for="gpsLng">خط الطول (Longitude) — مقفل</label>
+                <input type="text" id="gpsLng" readonly placeholder="غير ملتقط بعد" />
               </div>
               <div>
-                <label for="gpsAccOut">الدقة (متر) — مقفل</label>
-                <input type="text" id="gpsAccOut" readonly placeholder="—" />
+                <label for="gpsAccuracy">الدقة (متر) — مقفل</label>
+                <input type="text" id="gpsAccuracy" readonly placeholder="—" />
               </div>
             </div>
-            <div id="gpsMsg" class="gps-box">لم يتم التقاط إحداثيات GPS بعد.</div>
+
+            <div id="gpsStatusBox" class="gps-panel">
+              لم يتم التقاط إحداثيات GPS بعد. اضغط على الزر أعلاه وأنت داخل المنزل.
+            </div>
+            <div class="gps-help">
+              ملاحظة تفعيل GPS: إذا ظهرت رسالة رفض الإذن، تأكد من تفعيل الموقع (Location) في إعدادات الجهاز والمتصفح لهذا الموقع ثم أعد المحاولة.
+            </div>
           </div>
 
-          <div class="ctrl">
-            <label for="homePhotos">صور المنزل (يمكن اختيار أكثر من صورة)</label>
-            <input type="file" id="homePhotos" accept="image/*" multiple />
-            <div id="homePhotosPreview" class="thumbs-row"></div>
+          <div class="field">
+            <label for="homeImages">صور المنزل (يمكن اختيار أكثر من صورة)</label>
+            <input type="file" id="homeImages" accept="image/*" multiple />
+            <div id="homeImagesPreview" class="thumbs"></div>
           </div>
 
-          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px;">
-            <button type="submit" class="btn btn-main">حفظ ونشر المنزل</button>
-            <button type="reset" class="btn btn-ghost" id="clearHomeFormBtn">تفريغ الحقول</button>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px;">
+            <button type="submit" class="btn btn-primary">حفظ ونشر المنزل</button>
+            <button type="reset" class="btn btn-outline" id="clearFormBtn">تفريغ النموذج</button>
           </div>
         </form>
       </div>
     </section>
 
-    <!-- 3. لوحة المالك لتبديل الحالة (متاح / مشغول) وعرض الحجوزات -->
-    <section id="view-owner" class="view">
-      <div class="panel">
-        <div class="panel-title" style="margin-bottom: 6px;">لوحة المالك — إدارة حالة المنازل (متاح / مشغول)</div>
-        <p class="note" style="margin-bottom: 14px;">
-          تحويل المنزل إلى <strong>مشغول</strong> يخفيه فوراً من صفحة التصفح والخريطة؛ وتحويله إلى <strong>متاح</strong> يعيده للظهور.
+    <!-- 3. لوحة المالك لتبديل الحالة وعرض الحجوزات -->
+    <section id="section-owner" class="section">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">لوحة المالك — إدارة حالة المنازل (متاح / مشغول)</span>
+        </div>
+        <p class="muted" style="margin-bottom: 14px;">
+          تحويل المنزل إلى <strong>مشغول</strong> يخفيه فوراً من صفحة التصفح والخريطة؛ وتحويله إلى <strong>متاح</strong> يعيده إلى الظهور.
         </p>
-        <div class="table-box">
+        <div class="table-wrap">
           <table>
             <thead>
               <tr>
@@ -608,17 +795,19 @@
                 <th>إحداثيات GPS</th>
                 <th>الأسعار (عادي / صيف / عطلة)</th>
                 <th>الحالة</th>
-                <th>تغيير الحالة</th>
+                <th>إجراءات</th>
               </tr>
             </thead>
-            <tbody id="ownerHomesTbody"></tbody>
+            <tbody id="ownerTableBody"></tbody>
           </table>
         </div>
       </div>
 
-      <div class="panel">
-        <div class="panel-title" style="margin-bottom: 12px;">سجل الحجوزات</div>
-        <div class="table-box">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">سجل الحجوزات وطرق الدفع</span>
+        </div>
+        <div class="table-wrap">
           <table>
             <thead>
               <tr>
@@ -630,247 +819,288 @@
                 <th>وصل بريدي موب</th>
               </tr>
             </thead>
-            <tbody id="bookingsTbody"></tbody>
+            <tbody id="bookingsTableBody"></tbody>
           </table>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- نافذة تفاصيل المنزل -->
+  <div id="detailsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="detailsTitle">
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <h2 id="detailsTitle" style="font-size: 1.2rem;">تفاصيل المنزل</h2>
+        <button type="button" class="modal-close" id="closeDetailsBtn" aria-label="إغلاق">&times;</button>
+      </div>
+      <div id="detailsBody"></div>
+    </div>
+  </div>
+
   <!-- نافذة حجز المنزل -->
-  <div id="reserveModal" class="dialog-backdrop" role="dialog" aria-modal="true" aria-labelledby="reserveTitle">
-    <div class="dialog-card">
-      <div class="dialog-top">
-        <h2 id="reserveTitle" style="font-size: 1.15rem;">حجز منزل</h2>
-        <button type="button" class="x-btn" id="closeReserveX" aria-label="إغلاق">&times;</button>
+  <div id="bookingModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="bookingTitle">
+    <div class="modal-dialog">
+      <div class="modal-top">
+        <h2 id="bookingTitle" style="font-size: 1.2rem;">حجز منزل</h2>
+        <button type="button" class="modal-close" id="closeBookingBtn" aria-label="إغلاق">&times;</button>
       </div>
 
-      <form id="reserveForm">
-        <input type="hidden" id="reserveHomeId" />
+      <form id="bookingForm">
+        <input type="hidden" id="bookingHomeId" />
 
-        <div class="ctrl">
-          <label for="guestName">اسم المستأجر *</label>
-          <input type="text" id="guestName" required placeholder="الاسم الكامل" />
+        <div class="field">
+          <label for="renterName">الاسم الكامل للمستأجر *</label>
+          <input type="text" id="renterName" required placeholder="مثال: يوسف بن سالم" />
         </div>
 
-        <div class="ctrl">
-          <label for="guestPhone">رقم الهاتف *</label>
-          <input type="text" id="guestPhone" required placeholder="0660 00 00 00" />
+        <div class="field">
+          <label for="renterPhone">رقم الهاتف *</label>
+          <input type="text" id="renterPhone" required placeholder="0550 00 00 00" />
         </div>
 
-        <div class="row-2">
-          <div class="ctrl">
-            <label for="dateIn">تاريخ الدخول *</label>
-            <input type="date" id="dateIn" required />
+        <div class="grid-2">
+          <div class="field">
+            <label for="checkIn">تاريخ الدخول *</label>
+            <input type="date" id="checkIn" required />
           </div>
-          <div class="ctrl">
-            <label for="dateOut">تاريخ الخروج *</label>
-            <input type="date" id="dateOut" required />
+          <div class="field">
+            <label for="checkOut">تاريخ الخروج *</label>
+            <input type="date" id="checkOut" required />
           </div>
         </div>
 
-        <div class="ctrl">
-          <label for="periodSelect">فترة السنة *</label>
-          <select id="periodSelect" required>
+        <div class="field">
+          <label for="seasonSelect">فترة السنة *</label>
+          <select id="seasonSelect" required>
             <option value="regular">الأيام العادية</option>
             <option value="summer">فصل الصيف</option>
             <option value="holiday">العطل والأعياد</option>
           </select>
         </div>
 
-        <div class="calc-box">
-          <div>عدد الليالي: <strong id="sumNights">0</strong></div>
-          <div>سعر الليلة: <strong id="sumRate">0</strong> دج</div>
-          <div style="margin-top: 6px; font-size: 1.04rem;">
-            السعر الإجمالي: <strong id="sumTotal">0</strong> دج
+        <div class="summary-box">
+          <div>عدد الليالي: <strong id="calcNights">0</strong></div>
+          <div>سعر الليلة: <strong id="calcRate">0</strong> دج</div>
+          <div style="margin-top: 6px; font-size: 1.06rem;">
+            السعر الإجمالي: <strong id="calcTotal">0</strong> دج
           </div>
         </div>
 
-        <div class="ctrl">
-          <label for="payMethod">طريقة الدفع *</label>
-          <select id="payMethod" required>
+        <div class="field">
+          <label for="paymentMethod">طريقة الدفع *</label>
+          <select id="paymentMethod" required>
             <option value="cod">الدفع عند الاستلام</option>
             <option value="baridimob">بريدي موب (BaridiMob)</option>
           </select>
         </div>
 
-        <div id="baridiBox" style="display: none;">
-          <div class="rip-card">
-            <strong>بيانات الدفع عبر بريدي موب (RIP):</strong><br />
+        <div id="baridiSection" style="display: none;">
+          <div class="rip-box">
+            <strong>معلومات التحويل عبر بريدي موب (RIP):</strong><br />
             RIP: <code>00799999002456789012</code><br />
-            المستفيد: <code>منصة داري للكراء</code>
+            الاسم: <code>منصة داري للكراء</code>
           </div>
-          <div class="ctrl">
-            <label for="baridiReceiptFile">رفع صورة وصل الدفع *</label>
-            <input type="file" id="baridiReceiptFile" accept="image/*" />
-            <div id="baridiReceiptPreview" class="thumbs-row"></div>
+          <div class="field">
+            <label for="receiptUpload">رفع صورة وصل الدفع *</label>
+            <input type="file" id="receiptUpload" accept="image/*" />
+            <div id="receiptPreview" class="thumbs"></div>
           </div>
         </div>
 
-        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px;">
-          <button type="button" class="btn btn-ghost" id="cancelReserveBtn">إلغاء</button>
-          <button type="submit" class="btn btn-main">تأكيد الحجز</button>
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px;">
+          <button type="button" class="btn btn-outline" id="cancelBookingBtn">إلغاء</button>
+          <button type="submit" class="btn btn-primary">تأكيد الحجز</button>
         </div>
       </form>
     </div>
   </div>
 
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
   <script>
-    /* طبقة البيانات: LocalStorage حالياً (قابلة للربط بـ Supabase أو Firebase لاحقاً) */
-    const KEYS = {
-      HOMES: "dari_v2_homes",
-      RESERVATIONS: "dari_v2_reservations"
+    /* =====================================================================
+       طبقة التخزين (LocalStorage حالياً - قابلة للربط بـ Supabase أو Firebase)
+       ===================================================================== */
+    const STORAGE = {
+      HOMES: "dari_pro_homes_v1",
+      BOOKINGS: "dari_pro_bookings_v1"
     };
 
-    const SAMPLE_HOMES = [
+    const FALLBACK_IMG_EXTERIOR =
+      "https://encrypted-tbn0.gstatic.com/licensed-image?q=tbn:ANd9GcSci-UYirpba0zGyD0-V7rPhl8HZuTOv2q2yjh3tInWuM53UgZ63cdBLPYkKZMoissWTDbWQrxG27aQBjw";
+    const FALLBACK_IMG_INTERIOR =
+      "https://encrypted-tbn3.gstatic.com/licensed-image?q=tbn:ANd9GcRWgiZ08OzVkvyQUKxnvCCg4ouhTVKxTgWbX2G553f_j1VZVZqQif-ZIXDjHA5Wl9jwfHVsRZsP12yGY2o";
+
+    const INITIAL_HOMES = [
       {
-        id: "h-1",
-        title: "منزل بحديقة هادئة ومدخل مستقل",
-        kind: "فيلا",
+        id: "home-101",
+        title: "فيلا حديثة بحديقة أمامية وإطلالة هادئة",
+        type: "فيلا",
         status: "available",
-        description: "مساحة مريحة للراحة العائلية، غرف مضيئة، فناء أخضر وموقف قريب.",
-        rates: { regular: 6800, summer: 9200, holiday: 11000 },
-        gps: { lat: 36.365, lng: 6.6147, accuracy: 10 },
-        photos: [
-          "https://media.istockphoto.com/id/2242646160/photo/cozy-garden-entrance-hidden-in-greenery.jpg?s=612x612&w=0&k=20&c=dlUbWk17c_XbF60Wm5XJaQNyF7KyAPWqfNnbVvhh9ys="
-        ]
+        description: "فيلا فسيحة بثلاث غرف نوم، صالة واسعة، حديقة مشجرة وموقف سيارات، مناسبة للعائلات.",
+        rates: { regular: 7500, summer: 10500, holiday: 12500 },
+        gps: { lat: 36.365, lng: 6.6147, accuracy: 9 },
+        images: [FALLBACK_IMG_EXTERIOR, FALLBACK_IMG_INTERIOR]
       },
       {
-        id: "h-2",
-        title: "شقة عصرية بإضاءة طبيعية وغرفة معيشة واسعة",
-        kind: "شقة",
+        id: "home-102",
+        title: "شقة عصرية مضيئة بغرفة معيشة واسعة",
+        type: "شقة",
         status: "available",
-        description: "شقة عملية ومرتبة مناسبة للعائلات والزوار، قريبة من الخدمات اليومية.",
-        rates: { regular: 4000, summer: 5500, holiday: 6500 },
-        gps: { lat: 36.7538, lng: 3.0588, accuracy: 14 },
-        photos: [
-          "https://st.hzcdn.com/simgs/edf10cad085abf30_8-3025/contemporary-living-room.jpg"
-        ]
+        description: "شقة مريحة ومجهزة بالكامل قريبة من المرافق الأساسية والمواصلات اليومية.",
+        rates: { regular: 4200, summer: 5800, holiday: 7000 },
+        gps: { lat: 36.7538, lng: 3.0588, accuracy: 12 },
+        images: [FALLBACK_IMG_INTERIOR, FALLBACK_IMG_EXTERIOR]
       },
       {
-        id: "h-3",
-        title: "استوديو عملي (مشغول حالياً)",
-        kind: "استوديو",
+        id: "home-103",
+        title: "منزل ريفي هادئ (مشغول حالياً)",
+        type: "منزل ريفي",
         status: "busy",
-        description: "حالته الحالية مشغول لذا لا يظهر ضمن المنازل المتاحة.",
-        rates: { regular: 2800, summer: 3600, holiday: 4200 },
-        gps: { lat: 35.6971, lng: -0.6308, accuracy: 12 },
-        photos: [
-          "https://st.hzcdn.com/simgs/edf10cad085abf30_8-3025/contemporary-living-room.jpg"
-        ]
+        description: "حالته الحالية مشغول لذا يتم إخفاؤه تلقائياً من المنازل المتاحة ومن الخريطة.",
+        rates: { regular: 4800, summer: 6500, holiday: 7800 },
+        gps: { lat: 36.25, lng: 6.65, accuracy: 11 },
+        images: [FALLBACK_IMG_EXTERIOR]
       }
     ];
 
-    function readHomes() {
-      const saved = localStorage.getItem(KEYS.HOMES);
-      if (!saved) {
-        localStorage.setItem(KEYS.HOMES, JSON.stringify(SAMPLE_HOMES));
-        return structuredClone(SAMPLE_HOMES);
+    function loadHomes() {
+      const raw = localStorage.getItem(STORAGE.HOMES);
+      if (!raw) {
+        localStorage.setItem(STORAGE.HOMES, JSON.stringify(INITIAL_HOMES));
+        return structuredClone(INITIAL_HOMES);
       }
-      return JSON.parse(saved);
+      return JSON.parse(raw);
     }
 
-    function writeHomes(data) {
-      localStorage.setItem(KEYS.HOMES, JSON.stringify(data));
+    function saveHomes(list) {
+      localStorage.setItem(STORAGE.HOMES, JSON.stringify(list));
     }
 
-    function readReservations() {
-      const saved = localStorage.getItem(KEYS.RESERVATIONS);
-      return saved ? JSON.parse(saved) : [];
+    function loadBookings() {
+      const raw = localStorage.getItem(STORAGE.BOOKINGS);
+      return raw ? JSON.parse(raw) : [];
     }
 
-    function writeReservations(data) {
-      localStorage.setItem(KEYS.RESERVATIONS, JSON.stringify(data));
+    function saveBookings(list) {
+      localStorage.setItem(STORAGE.BOOKINGS, JSON.stringify(list));
     }
 
-    let homes = readHomes();
-    let reservations = readReservations();
-    let currentGps = null;
-    let draftPhotos = [];
-    let draftReceipt = "";
+    let homes = loadHomes();
+    let bookings = loadBookings();
+    let activeGps = null;
+    let selectedImages = [];
+    let selectedReceipt = "";
 
-    /* إعداد خريطة Leaflet + OpenStreetMap المجانية */
-    const leafletMap = L.map("mapBox").setView([36.365, 6.6147], 6);
+    /* =====================================================================
+       إعداد خريطة Leaflet + OpenStreetMap المجانية
+       ===================================================================== */
+    const map = L.map("mapCanvas").setView([36.365, 6.6147], 6);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "&copy; OpenStreetMap contributors"
-    }).addTo(leafletMap);
-    const pinGroup = L.layerGroup().addTo(leafletMap);
+    }).addTo(map);
+    const markersLayer = L.layerGroup().addTo(map);
 
-    function syncMapPins(availableHomes) {
-      pinGroup.clearLayers();
-      const coords = [];
-      availableHomes.forEach((h) => {
+    function refreshMap(availableList) {
+      markersLayer.clearLayers();
+      const points = [];
+
+      availableList.forEach((h) => {
         if (!h.gps || typeof h.gps.lat !== "number" || typeof h.gps.lng !== "number") return;
-        const m = L.marker([h.gps.lat, h.gps.lng]).addTo(pinGroup);
-        m.bindPopup(`
-          <div style="min-width:185px; text-align:right; direction:rtl;">
+        const marker = L.marker([h.gps.lat, h.gps.lng]).addTo(markersLayer);
+        marker.bindPopup(`
+          <div style="min-width:195px; text-align:right; direction:rtl;">
             <strong>${esc(h.title)}</strong><br/>
-            <span style="color:#1e40af; font-weight:700;">${esc(h.kind)}</span><br/>
+            <span style="color:#0f766e; font-weight:700;">${esc(h.type)}</span><br/>
             <span>عادي: ${h.rates.regular} دج | صيف: ${h.rates.summer} دج</span><br/>
-            <button type="button" onclick="startReservation('${h.id}')"
-              style="margin-top:8px; background:#1d4ed8; color:#fff; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-weight:700;">
-              حجز المنزل
+            <button type="button" onclick="openBooking('${h.id}')"
+              style="margin-top:8px; background:#0d9488; color:#fff; border:none; padding:6px 11px; border-radius:7px; cursor:pointer; font-weight:700;">
+              حجز الآن
             </button>
           </div>
         `);
-        coords.push([h.gps.lat, h.gps.lng]);
+        points.push([h.gps.lat, h.gps.lng]);
       });
-      if (coords.length > 0) {
-        leafletMap.fitBounds(coords, { padding: [35, 35], maxZoom: 13 });
+
+      if (points.length > 0) {
+        map.fitBounds(points, { padding: [35, 35], maxZoom: 13 });
       }
     }
 
-    /* عرض المنازل المتاحة فقط */
+    /* =====================================================================
+       تحديث الإحصائيات وعرض المنازل المتاحة فقط
+       ===================================================================== */
+    function updateStats() {
+      const availCount = homes.filter((h) => h.status === "available").length;
+      const busyCount = homes.filter((h) => h.status === "busy").length;
+      document.getElementById("statAvailable").textContent = availCount;
+      document.getElementById("statBusy").textContent = busyCount;
+      document.getElementById("statBookings").textContent = bookings.length;
+    }
+
     function renderBrowse() {
-      const kind = document.getElementById("typeFilter").value;
-      const availableHomes = homes.filter(
-        (h) => h.status === "available" && (kind === "ALL" || h.kind === kind)
-      );
+      const keyword = document.getElementById("searchKeyword").value.trim().toLowerCase();
+      const selectedType = document.getElementById("typeFilter").value;
 
-      syncMapPins(availableHomes);
+      const availableHomes = homes.filter((h) => {
+        if (h.status !== "available") return false;
+        const matchesType = selectedType === "ALL" || h.type === selectedType;
+        const matchesKeyword =
+          !keyword ||
+          h.title.toLowerCase().includes(keyword) ||
+          h.description.toLowerCase().includes(keyword) ||
+          h.type.toLowerCase().includes(keyword);
+        return matchesType && matchesKeyword;
+      });
 
-      const listEl = document.getElementById("availableCards");
+      refreshMap(availableHomes);
+
+      const grid = document.getElementById("availableCards");
       if (availableHomes.length === 0) {
-        listEl.innerHTML = `
-          <div class="empty-box" style="grid-column: 1 / -1;">
-            لا توجد منازل متاحة حالياً ضمن هذا التصنيف.
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1 / -1;">
+            لا توجد منازل متاحة مطابقة للبحث حالياً. قد تكون جميع المنازل مشغولة أو محجوزة.
           </div>
         `;
         return;
       }
 
-      listEl.innerHTML = availableHomes
+      grid.innerHTML = availableHomes
         .map((h) => {
-          const imgSrc =
-            (h.photos && h.photos[0]) ||
-            "https://media.istockphoto.com/id/2242646160/photo/cozy-garden-entrance-hidden-in-greenery.jpg?s=612x612&w=0&k=20&c=dlUbWk17c_XbF60Wm5XJaQNyF7KyAPWqfNnbVvhh9ys=";
-
+          const imgs = h.images && h.images.length ? h.images : [FALLBACK_IMG_EXTERIOR];
           return `
-            <article class="home-card">
-              <img class="home-thumb" src="${imgSrc}" alt="${esc(h.title)}" />
-              <div class="home-content">
+            <article class="prop-card">
+              <div class="prop-cover-wrap">
+                <img class="prop-cover" src="${imgs[0]}" alt="${esc(h.title)}" />
+                <span class="photo-count-pill">${imgs.length} صورة</span>
+              </div>
+              <div class="prop-body">
                 <div>
-                  <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-                    <span class="tag tag-ok">متاح</span>
-                    <span class="tag tag-kind">${esc(h.kind)}</span>
+                  <div class="badges">
+                    <span class="badge badge-ok">متاح</span>
+                    <span class="badge badge-type">${esc(h.type)}</span>
                   </div>
-                  <h3 style="font-size:1.06rem; margin-bottom:6px;">${esc(h.title)}</h3>
-                  <p style="font-size:0.89rem; color:var(--muted); margin-bottom:10px;">
-                    ${esc(h.description)}
-                  </p>
-                  <div class="note" style="margin-bottom:10px;">
+                  <h3 style="font-size:1.08rem; margin-bottom:6px;">${esc(h.title)}</h3>
+                  <p class="muted" style="margin-bottom:10px;">${esc(h.description)}</p>
+                  <div class="muted" style="margin-bottom:10px;">
                     GPS: ${h.gps.lat.toFixed(5)}, ${h.gps.lng.toFixed(5)}
                   </div>
-                  <div class="rates-strip">
-                    <div><span>عادي</span><strong>${h.rates.regular} دج</strong></div>
+                  <div class="rates-grid">
+                    <div><span>الأيام العادية</span><strong>${h.rates.regular} دج</strong></div>
                     <div><span>الصيف</span><strong>${h.rates.summer} دج</strong></div>
                     <div><span>العطل</span><strong>${h.rates.holiday} دج</strong></div>
                   </div>
                 </div>
-                <button type="button" class="btn btn-main" onclick="startReservation('${h.id}')">
-                  حجز هذا المنزل
-                </button>
+
+                <div class="card-actions">
+                  <button type="button" class="btn btn-primary" onclick="openBooking('${h.id}')">
+                    حجز هذا المنزل
+                  </button>
+                  <button type="button" class="btn btn-outline" onclick="openDetails('${h.id}')">
+                    التفاصيل
+                  </button>
+                </div>
               </div>
             </article>
           `;
@@ -878,69 +1108,90 @@
         .join("");
     }
 
-    /* التقاط GPS الفعلي للمالك بدون تعديل يدوي */
-    document.getElementById("gpsCaptureBtn").addEventListener("click", () => {
-      const msgEl = document.getElementById("gpsMsg");
+    /* =====================================================================
+       التقاط GPS الفعلي للمالك (مقفل ضد التعديل اليدوي)
+       ===================================================================== */
+    document.getElementById("gpsTriggerBtn").addEventListener("click", () => {
+      const box = document.getElementById("gpsStatusBox");
+      const btn = document.getElementById("gpsTriggerBtn");
+
       if (!navigator.geolocation) {
-        msgEl.className = "gps-box err";
-        msgEl.textContent = "المتصفح لا يدعم خدمة GPS.";
+        box.className = "gps-panel err";
+        box.textContent = "المتصفح الحالي لا يدعم واجهة تحديد الموقع الجغرافي GPS.";
         return;
       }
 
-      msgEl.className = "gps-box";
-      msgEl.textContent = "جارٍ التقاط الإحداثيات الحالية عبر GPS...";
+      btn.disabled = true;
+      box.className = "gps-panel";
+      box.textContent = "جارٍ التقاط إحداثياتك الفعلية عبر GPS... يرجى الانتظار.";
 
       navigator.geolocation.getCurrentPosition(
         (pos) => {
-          currentGps = {
+          btn.disabled = false;
+          activeGps = {
             lat: pos.coords.latitude,
             lng: pos.coords.longitude,
             accuracy: Math.round(pos.coords.accuracy)
           };
-          document.getElementById("gpsLatOut").value = currentGps.lat.toFixed(6);
-          document.getElementById("gpsLngOut").value = currentGps.lng.toFixed(6);
-          document.getElementById("gpsAccOut").value = `${currentGps.accuracy} م`;
-          msgEl.className = "gps-box ok";
-          msgEl.textContent = `تم التقاط الإحداثيات بدقة ${currentGps.accuracy} متر (مقفلة).`;
+          document.getElementById("gpsLat").value = activeGps.lat.toFixed(6);
+          document.getElementById("gpsLng").value = activeGps.lng.toFixed(6);
+          document.getElementById("gpsAccuracy").value = `${activeGps.accuracy} م`;
+
+          box.className = "gps-panel ok";
+          box.textContent = `تم التقاط موقع المنزل بنجاح بدقة ${activeGps.accuracy} متر (الإحداثيات مقفلة ولا يمكن تعديلها يدوياً).`;
+          showToast("تم توثيق إحداثيات GPS بنجاح");
         },
         (err) => {
-          currentGps = null;
-          document.getElementById("gpsLatOut").value = "";
-          document.getElementById("gpsLngOut").value = "";
-          document.getElementById("gpsAccOut").value = "";
-          msgEl.className = "gps-box err";
-          msgEl.textContent = `تعذر التقاط GPS (${err.message}). فعّل الموقع من الجهاز والمتصفح ثم أعد المحاولة.`;
+          btn.disabled = false;
+          activeGps = null;
+          document.getElementById("gpsLat").value = "";
+          document.getElementById("gpsLng").value = "";
+          document.getElementById("gpsAccuracy").value = "";
+
+          let reason = err.message || "تعذر الوصول إلى الموقع";
+          if (err.code === 1) {
+            reason = "تم رفض إذن الموقع (User denied Geolocation). اسمح بالوصول للموقع من إعدادات المتصفح والنظام ثم أعد المحاولة.";
+          } else if (err.code === 2) {
+            reason = "إشارة الموقع غير متاحة حالياً. تأكد من تشغيل GPS/Location على الجهاز.";
+          } else if (err.code === 3) {
+            reason = "انتهت مهلة التقاط GPS. حاول مجدداً في مكان مفتوح أو قريب من نافذة.";
+          }
+
+          box.className = "gps-panel err";
+          box.textContent = reason;
         },
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
       );
     });
 
-    document.getElementById("homePhotos").addEventListener("change", async (e) => {
+    document.getElementById("homeImages").addEventListener("change", async (e) => {
       const files = Array.from(e.target.files || []);
-      draftPhotos = [];
-      const prev = document.getElementById("homePhotosPreview");
-      prev.innerHTML = "";
-      for (const f of files) {
-        const url = await fileToDataUrl(f);
-        draftPhotos.push(url);
+      selectedImages = [];
+      const preview = document.getElementById("homeImagesPreview");
+      preview.innerHTML = "";
+
+      for (const file of files) {
+        const dataUrl = await readAsDataUrl(file);
+        selectedImages.push(dataUrl);
         const img = document.createElement("img");
-        img.src = url;
-        img.alt = f.name;
-        prev.appendChild(img);
+        img.src = dataUrl;
+        img.alt = file.name;
+        preview.appendChild(img);
       }
     });
 
-    document.getElementById("newHomeForm").addEventListener("submit", (e) => {
+    document.getElementById("addHomeForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!currentGps) {
-        alert("يجب الضغط على (التقاط موقع المنزل الآن عبر GPS) أولاً لتوثيق الإحداثيات الفعلية.");
+
+      if (!activeGps) {
+        alert("يجب الضغط على زر (التقاط موقع المنزل الآن عبر GPS) وتوثيق الإحداثيات الفعلية قبل الحفظ.");
         return;
       }
 
-      const item = {
-        id: "h-" + Date.now(),
+      const newHome = {
+        id: "home-" + Date.now(),
         title: document.getElementById("homeTitle").value.trim(),
-        kind: document.getElementById("homeKind").value,
+        type: document.getElementById("homeType").value,
         status: document.getElementById("homeInitialStatus").value,
         description: document.getElementById("homeDesc").value.trim(),
         rates: {
@@ -948,54 +1199,101 @@
           summer: Number(document.getElementById("rateSummer").value),
           holiday: Number(document.getElementById("rateHoliday").value)
         },
-        gps: { ...currentGps },
-        photos:
-          draftPhotos.length > 0
-            ? [...draftPhotos]
-            : [
-                "https://media.istockphoto.com/id/2242646160/photo/cozy-garden-entrance-hidden-in-greenery.jpg?s=612x612&w=0&k=20&c=dlUbWk17c_XbF60Wm5XJaQNyF7KyAPWqfNnbVvhh9ys="
-              ]
+        gps: { ...activeGps },
+        images: selectedImages.length > 0 ? [...selectedImages] : [FALLBACK_IMG_EXTERIOR]
       };
 
-      homes.unshift(item);
-      writeHomes(homes);
+      homes.unshift(newHome);
+      saveHomes(homes);
 
       e.target.reset();
-      currentGps = null;
-      draftPhotos = [];
-      document.getElementById("homePhotosPreview").innerHTML = "";
-      const msgEl = document.getElementById("gpsMsg");
-      msgEl.className = "gps-box";
-      msgEl.textContent = "تم حفظ المنزل. التقط GPS عند إضافة منزل جديد.";
+      activeGps = null;
+      selectedImages = [];
+      document.getElementById("homeImagesPreview").innerHTML = "";
+      const box = document.getElementById("gpsStatusBox");
+      box.className = "gps-panel";
+      box.textContent = "تم حفظ المنزل. التقط GPS لمنزل جديد عند الحاجة.";
 
       renderAll();
-      switchView("browse");
+      switchSection("browse");
+      showToast("تم نشر المنزل بنجاح");
     });
 
-    /* لوحة المالك والحجوزات */
+    /* =====================================================================
+       تفاصيل المنزل ولوحة المالك والحجوزات
+       ===================================================================== */
+    const detailsModal = document.getElementById("detailsModal");
+
+    function openDetails(homeId) {
+      const h = homes.find((item) => item.id === homeId);
+      if (!h) return;
+      const imgs = h.images && h.images.length ? h.images : [FALLBACK_IMG_EXTERIOR];
+
+      document.getElementById("detailsTitle").textContent = h.title;
+      document.getElementById("detailsBody").innerHTML = `
+        <div class="thumbs" style="margin-bottom:14px;">
+          ${imgs.map((src) => `<img src="${src}" alt="${esc(h.title)}" style="width:160px; height:115px;" />`).join("")}
+        </div>
+        <div class="badges">
+          <span class="badge ${h.status === "available" ? "badge-ok" : "badge-busy"}">
+            ${h.status === "available" ? "متاح" : "مشغول"}
+          </span>
+          <span class="badge badge-type">${esc(h.type)}</span>
+        </div>
+        <p style="margin:10px 0 12px;">${esc(h.description)}</p>
+        <p class="muted" style="margin-bottom:12px;">
+          إحداثيات GPS الموثّقة: <strong>${h.gps.lat.toFixed(6)}, ${h.gps.lng.toFixed(6)}</strong> (دقة ${h.gps.accuracy} م)
+        </p>
+        <div class="rates-grid" style="margin-bottom:16px;">
+          <div><span>الأيام العادية</span><strong>${h.rates.regular} دج</strong></div>
+          <div><span>فصل الصيف</span><strong>${h.rates.summer} دج</strong></div>
+          <div><span>العطل والأعياد</span><strong>${h.rates.holiday} دج</strong></div>
+        </div>
+        ${
+          h.status === "available"
+            ? `<button type="button" class="btn btn-primary" style="width:100%;" onclick="closeDetails(); openBooking('${h.id}');">احجز هذا المنزل الآن</button>`
+            : `<div class="muted">هذا المنزل مشغول حالياً وغير متاح للحجز.</div>`
+        }
+      `;
+      detailsModal.classList.add("open");
+    }
+
+    function closeDetails() {
+      detailsModal.classList.remove("open");
+    }
+
+    document.getElementById("closeDetailsBtn").addEventListener("click", closeDetails);
+
     function renderOwner() {
-      const tbody = document.getElementById("ownerHomesTbody");
+      const tbody = document.getElementById("ownerTableBody");
       tbody.innerHTML = homes
         .map((h) => {
-          const ok = h.status === "available";
+          const isAvail = h.status === "available";
           return `
             <tr>
               <td><strong>${esc(h.title)}</strong></td>
-              <td>${esc(h.kind)}</td>
+              <td>${esc(h.type)}</td>
               <td>${h.gps.lat.toFixed(4)}, ${h.gps.lng.toFixed(4)}</td>
               <td>${h.rates.regular} / ${h.rates.summer} / ${h.rates.holiday} دج</td>
               <td>
-                <span class="tag ${ok ? "tag-ok" : "tag-busy"}">
-                  ${ok ? "متاح" : "مشغول"}
+                <span class="badge ${isAvail ? "badge-ok" : "badge-busy"}">
+                  ${isAvail ? "متاح" : "مشغول"}
                 </span>
               </td>
-              <td>
+              <td style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button
                   type="button"
-                  class="btn btn-sm ${ok ? "btn-red" : "btn-green"}"
-                  onclick="flipHomeStatus('${h.id}')"
+                  class="btn btn-sm ${isAvail ? "btn-danger" : "btn-success"}"
+                  onclick="toggleStatus('${h.id}')"
                 >
-                  تحويل إلى ${ok ? "مشغول" : "متاح"}
+                  تحويل إلى ${isAvail ? "مشغول" : "متاح"}
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline"
+                  onclick="deleteHome('${h.id}')"
+                >
+                  حذف
                 </button>
               </td>
             </tr>
@@ -1003,204 +1301,232 @@
         })
         .join("");
 
-      const resBody = document.getElementById("bookingsTbody");
-      if (reservations.length === 0) {
-        resBody.innerHTML = `
-          <tr><td colspan="6" style="text-align:center; color:var(--muted);">لا توجد حجوزات حتى الآن.</td></tr>
+      const bBody = document.getElementById("bookingsTableBody");
+      if (bookings.length === 0) {
+        bBody.innerHTML = `
+          <tr><td colspan="6" style="text-align:center; color:var(--muted);">لا توجد حجوزات مسجلة حتى الآن.</td></tr>
         `;
         return;
       }
 
-      resBody.innerHTML = reservations
-        .map((r) => {
-          const payText = r.payMethod === "baridimob" ? "بريدي موب (BaridiMob)" : "الدفع عند الاستلام";
-          const receiptLink = r.receipt ? `<a href="${r.receipt}" target="_blank" rel="noopener">عرض الوصل</a>` : "—";
+      bBody.innerHTML = bookings
+        .map((b) => {
+          const payLabel =
+            b.paymentMethod === "baridimob" ? "بريدي موب (BaridiMob)" : "الدفع عند الاستلام";
+          const receiptCell = b.receipt
+            ? `<a href="${b.receipt}" target="_blank" rel="noopener">عرض الوصل</a>`
+            : "—";
           return `
             <tr>
-              <td><strong>${esc(r.homeTitle)}</strong></td>
-              <td>${esc(r.guestName)}<br/><span class="note">${esc(r.guestPhone)}</span></td>
-              <td>${r.dateIn} ← ${r.dateOut} (${r.nights} ليالٍ — ${r.periodLabel})</td>
-              <td><strong>${r.total} دج</strong></td>
-              <td>${payText}</td>
-              <td>${receiptLink}</td>
+              <td><strong>${esc(b.homeTitle)}</strong></td>
+              <td>${esc(b.renterName)}<br/><span class="muted">${esc(b.renterPhone)}</span></td>
+              <td>${b.checkIn} ← ${b.checkOut} (${b.nights} ليالٍ — ${b.seasonLabel})</td>
+              <td><strong>${b.totalPrice} دج</strong></td>
+              <td>${payLabel}</td>
+              <td>${receiptCell}</td>
             </tr>
           `;
         })
         .join("");
     }
 
-    function flipHomeStatus(homeId) {
+    function toggleStatus(homeId) {
       homes = homes.map((h) =>
         h.id === homeId ? { ...h, status: h.status === "available" ? "busy" : "available" } : h
       );
-      writeHomes(homes);
+      saveHomes(homes);
       renderAll();
+      showToast("تم تحديث حالة المنزل");
     }
 
-    /* نافذة الحجز وحساب السعر وطريقتا الدفع */
-    const reserveModal = document.getElementById("reserveModal");
-    let targetHome = null;
+    function deleteHome(homeId) {
+      if (!confirm("هل تريد حذف هذا المنزل نهائياً؟")) return;
+      homes = homes.filter((h) => h.id !== homeId);
+      saveHomes(homes);
+      renderAll();
+      showToast("تم حذف المنزل");
+    }
 
-    function startReservation(homeId) {
-      const found = homes.find((h) => h.id === homeId && h.status === "available");
-      if (!found) {
+    /* =====================================================================
+       الحجز وحساب السعر التلقائي وطريقتا الدفع (الدفع عند الاستلام / بريدي موب)
+       ===================================================================== */
+    const bookingModal = document.getElementById("bookingModal");
+    let currentHomeForBooking = null;
+
+    function openBooking(homeId) {
+      const target = homes.find((h) => h.id === homeId && h.status === "available");
+      if (!target) {
         alert("هذا المنزل أصبح مشغولاً ولا يمكن حجزه.");
         renderBrowse();
         return;
       }
 
-      targetHome = found;
-      document.getElementById("reserveHomeId").value = found.id;
-      document.getElementById("reserveTitle").textContent = `حجز: ${found.title}`;
+      currentHomeForBooking = target;
+      document.getElementById("bookingHomeId").value = target.id;
+      document.getElementById("bookingTitle").textContent = `حجز: ${target.title}`;
 
-      const now = new Date();
-      const next = new Date(now);
-      next.setDate(now.getDate() + 1);
+      const dToday = new Date();
+      const dTomorrow = new Date(dToday);
+      dTomorrow.setDate(dToday.getDate() + 1);
 
-      document.getElementById("dateIn").value = toIsoDate(now);
-      document.getElementById("dateOut").value = toIsoDate(next);
-      document.getElementById("periodSelect").value = "regular";
-      document.getElementById("payMethod").value = "cod";
-      document.getElementById("baridiBox").style.display = "none";
-      document.getElementById("baridiReceiptFile").value = "";
-      document.getElementById("baridiReceiptPreview").innerHTML = "";
-      draftReceipt = "";
+      document.getElementById("checkIn").value = toDateStr(dToday);
+      document.getElementById("checkOut").value = toDateStr(dTomorrow);
+      document.getElementById("seasonSelect").value = "regular";
+      document.getElementById("paymentMethod").value = "cod";
+      document.getElementById("baridiSection").style.display = "none";
+      document.getElementById("receiptUpload").value = "";
+      document.getElementById("receiptPreview").innerHTML = "";
+      selectedReceipt = "";
 
-      updatePriceBox();
-      reserveModal.classList.add("show");
+      calculateTotal();
+      bookingModal.classList.add("open");
     }
 
-    function closeReserveModal() {
-      reserveModal.classList.remove("show");
-      targetHome = null;
+    function closeBooking() {
+      bookingModal.classList.remove("open");
+      currentHomeForBooking = null;
     }
 
-    document.getElementById("closeReserveX").addEventListener("click", closeReserveModal);
-    document.getElementById("cancelReserveBtn").addEventListener("click", closeReserveModal);
+    document.getElementById("closeBookingBtn").addEventListener("click", closeBooking);
+    document.getElementById("cancelBookingBtn").addEventListener("click", closeBooking);
 
-    ["dateIn", "dateOut", "periodSelect"].forEach((id) => {
-      document.getElementById(id).addEventListener("change", updatePriceBox);
+    ["checkIn", "checkOut", "seasonSelect"].forEach((id) => {
+      document.getElementById(id).addEventListener("change", calculateTotal);
     });
 
-    function updatePriceBox() {
-      if (!targetHome) return;
-      const d1 = document.getElementById("dateIn").value;
-      const d2 = document.getElementById("dateOut").value;
-      const period = document.getElementById("periodSelect").value;
-      const rate = targetHome.rates[period] || targetHome.rates.regular;
+    function calculateTotal() {
+      if (!currentHomeForBooking) return;
+      const inDate = document.getElementById("checkIn").value;
+      const outDate = document.getElementById("checkOut").value;
+      const season = document.getElementById("seasonSelect").value;
+      const rate = currentHomeForBooking.rates[season] || currentHomeForBooking.rates.regular;
 
       let nights = 0;
-      if (d1 && d2) {
+      if (inDate && outDate) {
         const diff = Math.round(
-          (new Date(d2 + "T00:00:00") - new Date(d1 + "T00:00:00")) / (1000 * 60 * 60 * 24)
+          (new Date(outDate + "T00:00:00") - new Date(inDate + "T00:00:00")) / (1000 * 60 * 60 * 24)
         );
         nights = diff > 0 ? diff : 0;
       }
 
-      document.getElementById("sumNights").textContent = nights;
-      document.getElementById("sumRate").textContent = rate;
-      document.getElementById("sumTotal").textContent = nights * rate;
+      document.getElementById("calcNights").textContent = nights;
+      document.getElementById("calcRate").textContent = rate;
+      document.getElementById("calcTotal").textContent = nights * rate;
     }
 
-    document.getElementById("payMethod").addEventListener("change", (e) => {
+    document.getElementById("paymentMethod").addEventListener("change", (e) => {
       const isBaridi = e.target.value === "baridimob";
-      document.getElementById("baridiBox").style.display = isBaridi ? "block" : "none";
-      document.getElementById("baridiReceiptFile").required = isBaridi;
+      document.getElementById("baridiSection").style.display = isBaridi ? "block" : "none";
+      document.getElementById("receiptUpload").required = isBaridi;
     });
 
-    document.getElementById("baridiReceiptFile").addEventListener("change", async (e) => {
+    document.getElementById("receiptUpload").addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
-      const prev = document.getElementById("baridiReceiptPreview");
-      prev.innerHTML = "";
-      draftReceipt = "";
+      const preview = document.getElementById("receiptPreview");
+      preview.innerHTML = "";
+      selectedReceipt = "";
       if (!file) return;
-      draftReceipt = await fileToDataUrl(file);
+      selectedReceipt = await readAsDataUrl(file);
       const img = document.createElement("img");
-      img.src = draftReceipt;
+      img.src = selectedReceipt;
       img.alt = "وصل بريدي موب";
-      prev.appendChild(img);
+      preview.appendChild(img);
     });
 
-    document.getElementById("reserveForm").addEventListener("submit", (e) => {
+    document.getElementById("bookingForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!targetHome) return;
+      if (!currentHomeForBooking) return;
 
-      const nights = Number(document.getElementById("sumNights").textContent);
+      const nights = Number(document.getElementById("calcNights").textContent);
       if (nights <= 0) {
-        alert("اختر تاريخ خروج بعد تاريخ الدخول (ليلة واحدة على الأقل).");
+        alert("يرجى اختيار تاريخ خروج لاحق لتاريخ الدخول (ليلة واحدة على الأقل).");
         return;
       }
 
-      const payMethod = document.getElementById("payMethod").value;
-      if (payMethod === "baridimob" && !draftReceipt) {
-        alert("يرجى إرفاق صورة وصل الدفع عبر بريدي موب.");
+      const paymentMethod = document.getElementById("paymentMethod").value;
+      if (paymentMethod === "baridimob" && !selectedReceipt) {
+        alert("يرجى رفع صورة وصل الدفع عبر بريدي موب قبل تأكيد الحجز.");
         return;
       }
 
-      const period = document.getElementById("periodSelect").value;
-      const periodNames = {
+      const season = document.getElementById("seasonSelect").value;
+      const seasonMap = {
         regular: "الأيام العادية",
         summer: "فصل الصيف",
         holiday: "العطل والأعياد"
       };
-      const total = Number(document.getElementById("sumTotal").textContent);
+      const totalPrice = Number(document.getElementById("calcTotal").textContent);
 
-      reservations.unshift({
-        id: "r-" + Date.now(),
-        homeId: targetHome.id,
-        homeTitle: targetHome.title,
-        guestName: document.getElementById("guestName").value.trim(),
-        guestPhone: document.getElementById("guestPhone").value.trim(),
-        dateIn: document.getElementById("dateIn").value,
-        dateOut: document.getElementById("dateOut").value,
+      bookings.unshift({
+        id: "bk-" + Date.now(),
+        homeId: currentHomeForBooking.id,
+        homeTitle: currentHomeForBooking.title,
+        renterName: document.getElementById("renterName").value.trim(),
+        renterPhone: document.getElementById("renterPhone").value.trim(),
+        checkIn: document.getElementById("checkIn").value,
+        checkOut: document.getElementById("checkOut").value,
         nights,
-        period,
-        periodLabel: periodNames[period],
-        total,
-        payMethod,
-        receipt: payMethod === "baridimob" ? draftReceipt : ""
+        season,
+        seasonLabel: seasonMap[season],
+        totalPrice,
+        paymentMethod,
+        receipt: paymentMethod === "baridimob" ? selectedReceipt : ""
       });
-      writeReservations(reservations);
+      saveBookings(bookings);
 
-      // تحويل حالة المنزل إلى مشغول تلقائياً بعد الحجز
-      homes = homes.map((h) => (h.id === targetHome.id ? { ...h, status: "busy" } : h));
-      writeHomes(homes);
+      // تحويل حالة المنزل إلى مشغول تلقائياً بعد إتمام الحجز
+      homes = homes.map((h) =>
+        h.id === currentHomeForBooking.id ? { ...h, status: "busy" } : h
+      );
+      saveHomes(homes);
 
-      document.getElementById("reserveForm").reset();
-      closeReserveModal();
+      document.getElementById("bookingForm").reset();
+      closeBooking();
       renderAll();
-      alert("تم تأكيد الحجز، وأصبحت حالة المنزل (مشغول) فتم إخفاؤه من المنازل المتاحة.");
+      showToast("تم تأكيد الحجز وأصبح المنزل مشغولاً وتم إخفاؤه");
     });
 
-    /* التبديل بين الأقسام */
-    function switchView(name) {
-      document.querySelectorAll(".pill-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.view === name);
+    /* =====================================================================
+       التنقل والأدوات المساعدة
+       ===================================================================== */
+    function switchSection(name) {
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.section === name);
       });
-      document.querySelectorAll(".view").forEach((v) => {
-        v.classList.toggle("active", v.id === `view-${name}`);
+      document.querySelectorAll(".section").forEach((s) => {
+        s.classList.toggle("active", s.id === `section-${name}`);
       });
       if (name === "browse") {
-        setTimeout(() => leafletMap.invalidateSize(), 100);
+        setTimeout(() => map.invalidateSize(), 100);
       }
     }
 
-    document.querySelectorAll(".pill-btn").forEach((btn) => {
-      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchSection(btn.dataset.section));
     });
 
+    document.getElementById("searchKeyword").addEventListener("input", renderBrowse);
     document.getElementById("typeFilter").addEventListener("change", renderBrowse);
 
-    document.getElementById("resetSampleBtn").addEventListener("click", () => {
-      if (!confirm("هل تريد استعادة البيانات التجريبية الأصلية؟")) return;
-      localStorage.removeItem(KEYS.HOMES);
-      localStorage.removeItem(KEYS.RESERVATIONS);
-      homes = readHomes();
-      reservations = readReservations();
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      if (!confirm("هل تريد استعادة البيانات التجريبية وحذف التعديلات المحلية؟")) return;
+      localStorage.removeItem(STORAGE.HOMES);
+      localStorage.removeItem(STORAGE.BOOKINGS);
+      homes = loadHomes();
+      bookings = loadBookings();
       renderAll();
+      showToast("تمت استعادة البيانات التجريبية");
     });
 
-    function fileToDataUrl(file) {
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function readAsDataUrl(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
@@ -1209,7 +1535,7 @@
       });
     }
 
-    function toIsoDate(d) {
+    function toDateStr(d) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, "0");
       const day = String(d.getDate()).padStart(2, "0");
@@ -1226,6 +1552,7 @@
     }
 
     function renderAll() {
+      updateStats();
       renderBrowse();
       renderOwner();
     }
