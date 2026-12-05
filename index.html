@@ -708,12 +708,12 @@
 
       <div class="lighthouse-hero">
         <img
-          src="./المنارة.jpg"
-          alt="المنارة"
-          onerror="this.onerror=null;this.src='./عمارة.jpg';"
+          src="./phare.jpg"
+          alt="منارة رأس العافية"
+          onerror="this.onerror=null;this.src='./bloc.jpg';"
         />
         <div class="lighthouse-hero-overlay">
-          <h2>المنارة — إطلالة ساحلية وراحة قريبة من المكان الذي يعجبك</h2>
+          <h2>منارة رأس العافية — إطلالة ساحلية وراحة قريبة من المكان الذي يعجبك</h2>
           <p>استعمل «أقرب الشقق لموقعي الآن (GPS)» لاكتشاف الإقامات المتاحة حولك، أو راسل الكاري مباشرة قبل الحجز.</p>
         </div>
       </div>
@@ -963,14 +963,14 @@
 
   <script>
     const STORAGE_KEYS = {
-      PROPERTIES: "dari_pro_properties_v6",
-      BOOKINGS: "dari_pro_bookings_v6",
-      CHATS: "dari_pro_chats_v6"
+      PROPERTIES: "dari_pro_properties_v7",
+      BOOKINGS: "dari_pro_bookings_v7",
+      CHATS: "dari_pro_chats_v7"
     };
 
-    const IMG_MANARA = "./المنارة.jpg";
-    const IMG_PISCINE = "./بيسين.jpg";
-    const IMG_IMMEUBLE = "./عمارة.jpg";
+    const IMG_BLOC = "./bloc.jpg";
+    const IMG_PHARE = "./phare.jpg";
+    const IMG_PICINE = "./picine.jpg";
 
     const DEMO_PROPERTIES = [
       {
@@ -983,7 +983,7 @@
         prices: { regular: 3800, summer: 5200, holiday: 6000 },
         bookedRanges: [],
         gps: { lat: 36.818, lng: 5.716, accuracy: 10 },
-        images: [IMG_IMMEUBLE]
+        images: [IMG_BLOC]
       },
       {
         id: "prop-2",
@@ -995,7 +995,7 @@
         prices: { regular: 7200, summer: 9800, holiday: 11500 },
         bookedRanges: [{ from: "2026-12-10", to: "2026-12-13", label: "فترة محجوزة" }],
         gps: { lat: 36.7538, lng: 3.0588, accuracy: 12 },
-        images: [IMG_PISCINE]
+        images: [IMG_PICINE]
       },
       {
         id: "prop-3",
@@ -1007,7 +1007,7 @@
         prices: { regular: 2900, summer: 3800, holiday: 4400 },
         bookedRanges: [],
         gps: { lat: 36.25, lng: 6.65, accuracy: 14 },
-        images: [IMG_MANARA]
+        images: [IMG_PHARE]
       }
     ];
 
@@ -1178,7 +1178,7 @@
 
       container.innerHTML = list
         .map((p) => {
-          const fallbackForType = p.type === "فيلا" ? IMG_PISCINE : IMG_IMMEUBLE;
+          const fallbackForType = p.type === "فيلا" ? IMG_PICINE : IMG_BLOC;
           const coverImg = (p.images && p.images[0]) || fallbackForType;
           const distBadge =
             typeof p._distanceKm === "number"
@@ -1316,7 +1316,7 @@
       }
 
       const chosenType = document.getElementById("propType").value;
-      const defaultTypePhoto = chosenType === "فيلا" ? IMG_PISCINE : IMG_IMMEUBLE;
+      const defaultTypePhoto = chosenType === "فيلا" ? IMG_PICINE : IMG_BLOC;
 
       const newProp = {
         id: "prop-" + Date.now(),
