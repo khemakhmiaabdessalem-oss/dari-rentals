@@ -134,7 +134,7 @@
       position: relative;
       border-radius: var(--radius);
       overflow: hidden;
-      min-height: 230px;
+      min-height: 235px;
       margin-top: 18px;
       margin-bottom: 18px;
       border: 1px solid var(--border);
@@ -708,12 +708,12 @@
 
       <div class="lighthouse-hero">
         <img
-          id="heroLighthouseImg"
-          src=""
-          alt="منارة رأس العافية — جيجل"
+          src="./المنارة.jpg"
+          alt="المنارة"
+          onerror="this.onerror=null;this.src='./عمارة.jpg';"
         />
         <div class="lighthouse-hero-overlay">
-          <h2>منارة رأس العافية — إطلالة ساحلية وراحة قريبة من المكان الذي يعجبك</h2>
+          <h2>المنارة — إطلالة ساحلية وراحة قريبة من المكان الذي يعجبك</h2>
           <p>استعمل «أقرب الشقق لموقعي الآن (GPS)» لاكتشاف الإقامات المتاحة حولك، أو راسل الكاري مباشرة قبل الحجز.</p>
         </div>
       </div>
@@ -963,79 +963,19 @@
 
   <script>
     const STORAGE_KEYS = {
-      PROPERTIES: "dari_pro_properties_v5",
-      BOOKINGS: "dari_pro_bookings_v5",
-      CHATS: "dari_pro_chats_v5"
+      PROPERTIES: "dari_pro_properties_v6",
+      BOOKINGS: "dari_pro_bookings_v6",
+      CHATS: "dari_pro_chats_v6"
     };
 
-    const LIGHTHOUSE_SVG =
-      "data:image/svg+xml;charset=UTF-8," +
-      encodeURIComponent(`
-        <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420">
-          <defs>
-            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0f4c5c"/>
-              <stop offset="65%" stop-color="#2a9d8f"/>
-              <stop offset="100%" stop-color="#e9c46a"/>
-            </linearGradient>
-          </defs>
-          <rect width="1200" height="420" fill="url(#sky)"/>
-          <circle cx="960" cy="95" r="42" fill="#fde68a" opacity="0.9"/>
-          <path d="M0,310 Q320,255 680,315 T1200,295 L1200,420 L0,420 Z" fill="#1d3557"/>
-          <path d="M120,420 L250,245 L420,245 L560,420 Z" fill="#8d6e63"/>
-          <rect x="275" y="130" width="110" height="115" rx="6" fill="#f8fafc"/>
-          <rect x="305" y="88" width="50" height="42" fill="#dc2626"/>
-          <polygon points="300,88 330,62 360,88" fill="#1e293b"/>
-          <text x="600" y="382" text-anchor="middle" font-family="sans-serif" font-size="24" font-weight="bold" fill="#ffffff">منارة رأس العافية — إطلالة ساحلية</text>
-        </svg>
-      `);
-
-    const APARTMENT_SVG =
-      "data:image/svg+xml;charset=UTF-8," +
-      encodeURIComponent(`
-        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
-          <rect width="800" height="450" fill="#d8f3dc"/>
-          <rect x="190" y="75" width="420" height="315" rx="12" fill="#ffffff" stroke="#0f766e" stroke-width="4"/>
-          <rect x="235" y="115" width="90" height="75" rx="6" fill="#bae6fd"/>
-          <rect x="355" y="115" width="90" height="75" rx="6" fill="#bae6fd"/>
-          <rect x="475" y="115" width="90" height="75" rx="6" fill="#bae6fd"/>
-          <rect x="235" y="220" width="90" height="75" rx="6" fill="#bae6fd"/>
-          <rect x="355" y="220" width="90" height="75" rx="6" fill="#bae6fd"/>
-          <rect x="475" y="220" width="90" height="75" rx="6" fill="#bae6fd"/>
-          <rect x="368" y="320" width="64" height="70" rx="6" fill="#0f766e"/>
-          <text x="400" y="424" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="bold" fill="#115e59">شقة بإطلالة ومرافق قريبة</text>
-        </svg>
-      `);
-
-    const VILLA_SVG =
-      "data:image/svg+xml;charset=UTF-8," +
-      encodeURIComponent(`
-        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
-          <rect width="800" height="450" fill="#fef3c7"/>
-          <rect x="0" y="320" width="800" height="130" fill="#86efac"/>
-          <polygon points="400,80 180,225 620,225" fill="#b45309"/>
-          <rect x="230" y="225" width="340" height="125" fill="#ffffff" stroke="#92400e" stroke-width="3"/>
-          <rect x="275" y="255" width="75" height="60" rx="6" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
-          <rect x="450" y="255" width="75" height="60" rx="6" fill="#fef08a" stroke="#b45309" stroke-width="2"/>
-          <rect x="372" y="275" width="56" height="75" fill="#78350f"/>
-          <circle cx="120" cy="310" r="38" fill="#22c55e"/>
-          <circle cx="685" cy="305" r="44" fill="#16a34a"/>
-          <text x="400" y="405" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="bold" fill="#92400e">فيلا بحديقة خاصة وإقامة مريحة</text>
-        </svg>
-      `);
-
-    const heroImgEl = document.getElementById("heroLighthouseImg");
-    heroImgEl.src = LIGHTHOUSE_SVG;
-    const remoteLighthouse = new Image();
-    remoteLighthouse.onload = () => {
-      heroImgEl.src = remoteLighthouse.src;
-    };
-    remoteLighthouse.src = "https://upload.wikimedia.org/wikipedia/commons/b/b1/Ras_el_afia.jpg";
+    const IMG_MANARA = "./المنارة.jpg";
+    const IMG_PISCINE = "./بيسين.jpg";
+    const IMG_IMMEUBLE = "./عمارة.jpg";
 
     const DEMO_PROPERTIES = [
       {
         id: "prop-1",
-        title: "شقة بإطلالة هادئة وقريبة من الوسط والمرافق",
+        title: "شقة مريحة في عمارة قريبة من الخدمات والوسط",
         type: "شقة",
         ownerName: "أمين بوعلام",
         status: "available",
@@ -1043,23 +983,23 @@
         prices: { regular: 3800, summer: 5200, holiday: 6000 },
         bookedRanges: [],
         gps: { lat: 36.818, lng: 5.716, accuracy: 10 },
-        images: [APARTMENT_SVG]
+        images: [IMG_IMMEUBLE]
       },
       {
         id: "prop-2",
-        title: "فيلا بحديقة خاصة ومدخل مستقل",
+        title: "فيلا ومسبح خاص وإقامة عائلية هادئة",
         type: "فيلا",
         ownerName: "سفيان منصور",
         status: "available",
-        description: "ثلاث غرف، فناء هادئ، موقف سيارات قريب وإقامة عائلية مريحة.",
+        description: "إقامة عائلية بمسبح وفضاء هادئ ومريح للراحة والاستجمام.",
         prices: { regular: 7200, summer: 9800, holiday: 11500 },
         bookedRanges: [{ from: "2026-12-10", to: "2026-12-13", label: "فترة محجوزة" }],
         gps: { lat: 36.7538, lng: 3.0588, accuracy: 12 },
-        images: [VILLA_SVG]
+        images: [IMG_PISCINE]
       },
       {
         id: "prop-3",
-        title: "استوديو عملي قريب من الخدمات (مشغول حالياً)",
+        title: "إقامة قرب المنارة (مشغول حالياً)",
         type: "استوديو",
         ownerName: "ياسين كحلول",
         status: "busy",
@@ -1067,7 +1007,7 @@
         prices: { regular: 2900, summer: 3800, holiday: 4400 },
         bookedRanges: [],
         gps: { lat: 36.25, lng: 6.65, accuracy: 14 },
-        images: [APARTMENT_SVG]
+        images: [IMG_MANARA]
       }
     ];
 
@@ -1238,7 +1178,7 @@
 
       container.innerHTML = list
         .map((p) => {
-          const fallbackForType = p.type === "فيلا" ? VILLA_SVG : APARTMENT_SVG;
+          const fallbackForType = p.type === "فيلا" ? IMG_PISCINE : IMG_IMMEUBLE;
           const coverImg = (p.images && p.images[0]) || fallbackForType;
           const distBadge =
             typeof p._distanceKm === "number"
@@ -1376,7 +1316,7 @@
       }
 
       const chosenType = document.getElementById("propType").value;
-      const defaultTypePhoto = chosenType === "فيلا" ? VILLA_SVG : APARTMENT_SVG;
+      const defaultTypePhoto = chosenType === "فيلا" ? IMG_PISCINE : IMG_IMMEUBLE;
 
       const newProp = {
         id: "prop-" + Date.now(),
