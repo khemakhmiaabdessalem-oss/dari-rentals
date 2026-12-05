@@ -59,7 +59,7 @@
     header {
       background: linear-gradient(125deg, #0b4f4a 0%, var(--primary) 58%, #166534 100%);
       color: #fff;
-      padding: 24px 0;
+      padding: 20px 0;
       box-shadow: 0 10px 30px rgba(11, 79, 74, 0.22);
       position: sticky;
       top: 0;
@@ -81,13 +81,13 @@
     }
 
     .brand h1 {
-      font-size: 1.65rem;
+      font-size: 1.6rem;
       font-weight: 800;
       letter-spacing: -0.3px;
     }
 
     .brand p {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       opacity: 0.92;
     }
 
@@ -101,9 +101,9 @@
       background: rgba(255, 255, 255, 0.14);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 10px 16px;
+      padding: 9px 15px;
       border-radius: 12px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
       transition: 0.2s ease;
@@ -123,18 +123,60 @@
 
     .section {
       display: none;
-      margin-top: 24px;
+      margin-top: 20px;
     }
 
     .section.active {
       display: block;
     }
 
+    .lighthouse-hero {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      min-height: 220px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      background: #0f172a;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .lighthouse-hero img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.88;
+    }
+
+    .lighthouse-hero-overlay {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 18px 20px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.08) 0%, rgba(15, 23, 42, 0.84) 100%);
+      color: #fff;
+    }
+
+    .lighthouse-hero-overlay h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .lighthouse-hero-overlay p {
+      font-size: 0.88rem;
+      opacity: 0.94;
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px;
+      padding: 20px;
       box-shadow: var(--shadow);
       margin-bottom: 20px;
     }
@@ -149,7 +191,7 @@
     }
 
     .card-title {
-      font-size: 1.18rem;
+      font-size: 1.15rem;
       font-weight: 800;
     }
 
@@ -162,8 +204,8 @@
       background: linear-gradient(135deg, #f0fdfa 0%, #fffbeb 100%);
       border: 1px solid #99f6e4;
       border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
@@ -186,10 +228,10 @@
     textarea,
     input[type="file"] {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 11px;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       font-family: inherit;
       background: #fff;
       color: var(--text);
@@ -243,10 +285,10 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      padding: 10px 16px;
+      padding: 9px 15px;
       border-radius: 11px;
       border: none;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
       transition: 0.2s ease;
@@ -299,7 +341,7 @@
 
     #browseMap {
       width: 100%;
-      height: 380px;
+      height: 320px;
       border-radius: 14px;
       border: 1px solid var(--border);
       z-index: 1;
@@ -330,7 +372,7 @@
 
     .prop-img {
       width: 100%;
-      height: 205px;
+      height: 210px;
       object-fit: cover;
       background: #e2e8f0;
       display: block;
@@ -662,6 +704,18 @@
       </div>
 
       <div id="availableList" class="properties-grid"></div>
+
+      <div class="lighthouse-hero" style="margin-top: 22px;">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/b/b1/Ras_el_afia.jpg"
+          alt="منارة رأس العافية — جيجل"
+          onerror="this.onerror=null;this.src='https://harmonydesignnw.com/wp-content/uploads/Modern-Landscape-Design_House-8-1-e1603760658939.jpg';"
+        />
+        <div class="lighthouse-hero-overlay">
+          <h2>منارة رأس العافية — إطلالة ساحلية وراحة قريبة من المكان الذي يعجبك</h2>
+          <p>استعمل «أقرب الشقق لموقعي الآن (GPS)» لاكتشاف الإقامات المتاحة حولك، أو راسل الكاري مباشرة قبل الحجز.</p>
+        </div>
+      </div>
     </section>
 
     <section id="tab-add" class="section">
@@ -908,40 +962,28 @@
 
   <script>
     const STORAGE_KEYS = {
-      PROPERTIES: "dari_pro_properties_v2",
-      BOOKINGS: "dari_pro_bookings_v2",
-      CHATS: "dari_pro_chats_v2"
+      PROPERTIES: "dari_pro_properties_v4",
+      BOOKINGS: "dari_pro_bookings_v4",
+      CHATS: "dari_pro_chats_v4"
     };
 
-    const FALLBACK_HOME_SVG =
-      "data:image/svg+xml;charset=UTF-8," +
-      encodeURIComponent(`
-        <svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
-          <rect width="800" height="450" fill="#e6f4f1"/>
-          <polygon points="400,95 215,235 585,235" fill="#0f766e"/>
-          <rect x="260" y="235" width="280" height="135" fill="#ffffff"/>
-          <rect x="372" y="285" width="56" height="85" fill="#0f766e"/>
-          <text x="400" y="410" text-anchor="middle" font-family="sans-serif" font-size="22" fill="#115e59">داري — إقامة مريحة وموثقة</text>
-        </svg>
-      `);
-
     const APARTMENT_PHOTO_URL =
-      "https://cdn.sanity.io/images/k02gtkzy/production/a968e15bedc29d1e9ad0710e55e33feb05b42947-1500x1037.jpg?w=960&auto=format";
+      "https://cdn.prod.website-files.com/65eede53df668d7015c0bd8c/697be0b99072e7219a45fc93_introduction-a9a8a3b8.png";
 
     const VILLA_PHOTO_URL =
-      "https://3asignature.com/wp-content/uploads/Thiet-ke-biet-thu-hien-dai-tropical-modern-harmony-villa-Binh-Duong-3.jpg";
+      "https://harmonydesignnw.com/wp-content/uploads/Modern-Landscape-Design_House-8-1-e1603760658939.jpg";
 
     const DEMO_PROPERTIES = [
       {
         id: "prop-1",
-        title: "شقة بإطلالة هادئة وقريبة من الوسط والمرافق",
+        title: "شقة بإطلالة هادئة وإضاءة طبيعية وقريبة من المرافق",
         type: "شقة",
         ownerName: "أمين بوعلام",
         status: "available",
-        description: "غرفتان واسعتان، تهوية ممتازة، هدوء تام ومناسبة للراحة أو العمل القريب.",
+        description: "غرفتان واسعتان، نوافذ مشرقة، تهوية ممتازة وهدوء تام مناسب للراحة.",
         prices: { regular: 3800, summer: 5200, holiday: 6000 },
         bookedRanges: [],
-        gps: { lat: 36.365, lng: 6.6147, accuracy: 10 },
+        gps: { lat: 36.818, lng: 5.716, accuracy: 10 },
         images: [APARTMENT_PHOTO_URL]
       },
       {
@@ -950,7 +992,7 @@
         type: "فيلا",
         ownerName: "سفيان منصور",
         status: "available",
-        description: "ثلاث غرف، فناء هادئ، موقف سيارات قريب وإقامة عائلية مريحة.",
+        description: "ثلاث غرف، حديقة هادئة، مدخل مستقل وإقامة عائلية مريحة.",
         prices: { regular: 7200, summer: 9800, holiday: 11500 },
         bookedRanges: [{ from: "2026-12-10", to: "2026-12-13", label: "فترة محجوزة" }],
         gps: { lat: 36.7538, lng: 3.0588, accuracy: 12 },
@@ -1017,7 +1059,7 @@
     let currentBookingProp = null;
     let currentChatProp = null;
 
-    const map = L.map("browseMap").setView([36.365, 6.6147], 6);
+    const map = L.map("browseMap").setView([36.818, 5.716], 7);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "&copy; OpenStreetMap contributors"
@@ -1137,7 +1179,8 @@
 
       container.innerHTML = list
         .map((p) => {
-          const coverImg = (p.images && p.images[0]) || FALLBACK_HOME_SVG;
+          const fallbackForType = p.type === "فيلا" ? VILLA_PHOTO_URL : APARTMENT_PHOTO_URL;
+          const coverImg = (p.images && p.images[0]) || fallbackForType;
           const distBadge =
             typeof p._distanceKm === "number"
               ? `<span class="badge badge-dist">يبعد ${p._distanceKm.toFixed(1)} كم عنك</span>`
@@ -1149,7 +1192,7 @@
 
           return `
             <article class="prop-card">
-              <img class="prop-img" src="${coverImg}" alt="${escapeHtml(p.title)}" onerror="this.onerror=null;this.src='${FALLBACK_HOME_SVG}';" />
+              <img class="prop-img" src="${coverImg}" alt="${escapeHtml(p.title)}" onerror="this.onerror=null;this.src='${fallbackForType}';" />
               <div class="prop-body">
                 <div>
                   <div class="badges-row">
