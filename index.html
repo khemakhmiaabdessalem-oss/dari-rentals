@@ -1,1795 +1,1007 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>داري — منصة كراء المنازل والشقق المجانية (GPS + Leaflet)</title>
-
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-    crossorigin=""
-  />
-  <script
-    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-    crossorigin=""
-  ></script>
-
-  <style>
-    :root {
-      --bg-top: #e6f4f1;
-      --bg-bottom: #f3f6f9;
-      --surface: #ffffff;
-      --surface-soft: #f8fafc;
-      --primary: #0f766e;
-      --primary-dark: #115e59;
-      --primary-soft: #ccfbf1;
-      --gold: #b45309;
-      --gold-bg: #fef3c7;
-      --danger: #b91c1c;
-      --danger-bg: #fee2e2;
-      --success: #15803d;
-      --success-bg: #dcfce7;
-      --text: #0f172a;
-      --muted: #526071;
-      --border: #e2e8f0;
-      --radius: 16px;
-      --shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
-      --shadow-hover: 0 16px 36px rgba(15, 76, 110, 0.12);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background:
-        radial-gradient(circle at 12% 0%, rgba(15, 118, 110, 0.11), transparent 42%),
-        radial-gradient(circle at 88% 8%, rgba(180, 83, 9, 0.08), transparent 38%),
-        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 240px, var(--bg-bottom) 100%);
-      color: var(--text);
-      line-height: 1.65;
-      min-height: 100vh;
-      padding-bottom: 56px;
-    }
-
-    header {
-      background: linear-gradient(125deg, #0b4f4a 0%, var(--primary) 58%, #166534 100%);
-      color: #fff;
-      padding: 20px 0;
-      box-shadow: 0 10px 30px rgba(11, 79, 74, 0.22);
-      position: sticky;
-      top: 0;
-      z-index: 500;
-    }
-
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 16px;
-    }
-
-    .header-inner {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .brand h1 {
-      font-size: 1.6rem;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-    }
-
-    .brand p {
-      font-size: 0.88rem;
-      opacity: 0.92;
-    }
-
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .tab-btn {
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 9px 15px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.2s ease;
-    }
-
-    .tab-btn:hover {
-      background: rgba(255, 255, 255, 0.24);
-      transform: translateY(-1px);
-    }
-
-    .tab-btn.active {
-      background: #fff;
-      color: var(--primary-dark);
-      border-color: #fff;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-    }
-
-    .section {
-      display: none;
-      margin-top: 20px;
-    }
-
-    .section.active {
-      display: block;
-    }
-
-    .lighthouse-hero {
-      position: relative;
-      border-radius: var(--radius);
-      overflow: hidden;
-      min-height: 235px;
-      margin-top: 18px;
-      margin-bottom: 18px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      background: #0f172a;
-      display: flex;
-      align-items: flex-end;
-    }
-
-    .lighthouse-hero img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .lighthouse-hero-overlay {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      padding: 18px 20px;
-      background: linear-gradient(180deg, rgba(15, 23, 42, 0.05) 0%, rgba(15, 23, 42, 0.85) 100%);
-      color: #fff;
-    }
-
-    .lighthouse-hero-overlay h2 {
-      font-size: 1.2rem;
-      font-weight: 800;
-      margin-bottom: 4px;
-    }
-
-    .lighthouse-hero-overlay p {
-      font-size: 0.88rem;
-      opacity: 0.94;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
-    }
-
-    .card-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .card-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-    }
-
-    .hint {
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
-
-    .discovery-bar {
-      background: linear-gradient(135deg, #f0fdfa 0%, #fffbeb 100%);
-      border: 1px solid #99f6e4;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .discovery-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      flex: 1;
-    }
-
-    select,
-    input[type="text"],
-    input[type="number"],
-    input[type="date"],
-    textarea,
-    input[type="file"] {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 11px;
-      font-size: 0.92rem;
-      font-family: inherit;
-      background: #fff;
-      color: var(--text);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    select:focus,
-    input:focus,
-    textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
-    }
-
-    input[readonly] {
-      background: #f1f5f9;
-      color: #334155;
-      cursor: not-allowed;
-    }
-
-    textarea {
-      min-height: 88px;
-      resize: vertical;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 16px;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
-      gap: 14px;
-    }
-
-    .field {
-      margin-bottom: 14px;
-    }
-
-    .field label {
-      display: block;
-      font-weight: 700;
-      font-size: 0.9rem;
-      margin-bottom: 6px;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 9px 15px;
-      border-radius: 11px;
-      border: none;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.2s ease;
-    }
-
-    .btn:hover {
-      transform: translateY(-1px);
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-dark);
-    }
-
-    .btn-gold {
-      background: var(--gold);
-      color: #fff;
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #fff;
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #fff;
-    }
-
-    .btn-outline {
-      background: #fff;
-      color: var(--text);
-      border: 1px solid #cbd5e1;
-    }
-
-    .btn-chat {
-      background: #ecfeff;
-      color: #0e7490;
-      border: 1px solid #a5f3fc;
-    }
-
-    .btn-sm {
-      padding: 7px 12px;
-      font-size: 0.84rem;
-    }
-
-    #browseMap {
-      width: 100%;
-      height: 300px;
-      border-radius: 14px;
-      border: 1px solid var(--border);
-      z-index: 1;
-    }
-
-    .properties-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-      gap: 18px;
-      margin-top: 18px;
-    }
-
-    .prop-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      transition: 0.22s ease;
-    }
-
-    .prop-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-hover);
-    }
-
-    .prop-img {
-      width: 100%;
-      height: 210px;
-      object-fit: cover;
-      background: #e2e8f0;
-      display: block;
-    }
-
-    .prop-body {
-      padding: 16px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-    }
-
-    .badges-row {
-      display: flex;
-      gap: 7px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .badge-available {
-      background: var(--success-bg);
-      color: var(--success);
-    }
-
-    .badge-busy {
-      background: var(--danger-bg);
-      color: var(--danger);
-    }
-
-    .badge-type {
-      background: #e0f2fe;
-      color: #0369a1;
-    }
-
-    .badge-dist {
-      background: var(--gold-bg);
-      color: var(--gold);
-    }
-
-    .badge-perk {
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-    }
-
-    .prices-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      font-size: 0.85rem;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      text-align: center;
-    }
-
-    .prices-box strong {
-      display: block;
-      color: var(--primary-dark);
-      font-size: 0.96rem;
-    }
-
-    .card-actions {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-    }
-
-    .owner-schedule-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-      font-size: 0.86rem;
-    }
-
-    .booked-chip {
-      display: inline-block;
-      background: var(--danger-bg);
-      color: var(--danger);
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      margin: 3px 0 3px 6px;
-    }
-
-    .preview-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .preview-strip img {
-      width: 96px;
-      height: 72px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-    }
-
-    .gps-status {
-      margin-top: 8px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-    }
-
-    .gps-status.ok {
-      background: #f0fdf4;
-      border-color: #86efac;
-      color: var(--success);
-    }
-
-    .gps-status.err {
-      background: #fef2f2;
-      border-color: #fca5a5;
-      color: var(--danger);
-    }
-
-    .calc-summary {
-      background: #f0fdfa;
-      border: 1px solid #99f6e4;
-      border-radius: 12px;
-      padding: 14px;
-      margin: 14px 0;
-    }
-
-    .rip-box {
-      background: var(--gold-bg);
-      border: 1px dashed #d97706;
-      border-radius: 10px;
-      padding: 12px;
-      margin: 12px 0;
-      font-size: 0.9rem;
-    }
-
-    .chat-box {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      height: 270px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .msg {
-      max-width: 82%;
-      padding: 9px 13px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-    }
-
-    .msg-guest {
-      align-self: flex-start;
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .msg-owner {
-      align-self: flex-end;
-      background: #fff;
-      border: 1px solid var(--border);
-      color: var(--text);
-    }
-
-    .msg-time {
-      display: block;
-      font-size: 0.72rem;
-      opacity: 0.78;
-      margin-top: 3px;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.62);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 9999;
-      overflow-y: auto;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background: #fff;
-      border-radius: var(--radius);
-      max-width: 560px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 22px;
-      box-shadow: 0 24px 54px rgba(0, 0, 0, 0.25);
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .close-btn {
-      background: none;
-      border: none;
-      font-size: 1.45rem;
-      cursor: pointer;
-      color: var(--muted);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-
-    th,
-    td {
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-      text-align: right;
-      vertical-align: top;
-    }
-
-    th {
-      background: var(--surface-soft);
-      font-weight: 800;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-      background: #fff;
-      border: 1px dashed #cbd5e1;
-      border-radius: var(--radius);
-    }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="container header-inner">
-      <div class="brand">
-        <h1>داري — منصة كراء المنازل والشقق المجانية</h1>
-        <p>خرائط OpenStreetMap مجانية • اكتشاف الشقق القريبة عبر GPS • دردشة مباشرة وحجز بالرزنامة</p>
-      </div>
-      <nav class="tabs" aria-label="الأقسام الرئيسية">
-        <button type="button" class="tab-btn active" data-tab="browse">تصفح الشقق القريبة</button>
-        <button type="button" class="tab-btn" data-tab="add">+ إضافة منزل (GPS)</button>
-        <button type="button" class="tab-btn" data-tab="owner">لوحة الكاري والرزنامة</button>
-      </nav>
-    </div>
-  </header>
-
-  <main class="container">
-    <section id="tab-browse" class="section active">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">ابحث عن شقة أو منزل متاح في المكان الذي أعجبك</span>
-          <span class="hint">الشقق ذات الحالة «مشغول» أو المحجوزة في الفترة المختارة تُخفى تلقائياً من القائمة والخريطة.</span>
-        </div>
-
-        <div class="discovery-bar">
-          <div class="discovery-controls">
-            <div style="min-width: 170px; flex: 1;">
-              <label for="filterType" class="hint" style="display:block; margin-bottom:3px; font-weight:700;">النوع</label>
-              <select id="filterType">
-                <option value="ALL">كل الأنواع</option>
-                <option value="شقة">شقة</option>
-                <option value="فيلا">فيلا</option>
-                <option value="منزل ريفي">منزل ريفي</option>
-                <option value="استوديو">استوديو</option>
-              </select>
-            </div>
-
-            <div style="min-width: 155px;">
-              <label for="searchCheckIn" class="hint" style="display:block; margin-bottom:3px; font-weight:700;">من تاريخ (اختياري)</label>
-              <input type="date" id="searchCheckIn" />
-            </div>
-
-            <div style="min-width: 155px;">
-              <label for="searchCheckOut" class="hint" style="display:block; margin-bottom:3px; font-weight:700;">إلى تاريخ (اختياري)</label>
-              <input type="date" id="searchCheckOut" />
-            </div>
-          </div>
-
-          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <button type="button" class="btn btn-gold" id="findNearbyBtn">
-              أقرب الشقق لموقعي الآن (GPS)
-            </button>
-            <button type="button" class="btn btn-outline btn-sm" id="clearNearbyBtn" style="display:none;">
-              إلغاء ترتيب القرب
-            </button>
-            <button type="button" class="btn btn-outline btn-sm" id="resetDemoBtn">
-              استعادة البيانات التجريبية
-            </button>
-          </div>
-        </div>
-
-        <div id="nearbyStatus" class="hint" style="margin-bottom:10px;"></div>
-        <div id="browseMap"></div>
-      </div>
-
-      <div id="availableList" class="properties-grid"></div>
-
-      <div class="lighthouse-hero">
-        <img
-          src="./phare.jpg"
-          alt="منارة رأس العافية"
-          onerror="this.onerror=null;this.src='./bloc.jpg';"
-        />
-        <div class="lighthouse-hero-overlay">
-          <h2>منارة رأس العافية — إطلالة ساحلية وراحة قريبة من المكان الذي يعجبك</h2>
-          <p>استعمل «أقرب الشقق لموقعي الآن (GPS)» لاكتشاف الإقامات المتاحة حولك، أو راسل الكاري مباشرة قبل الحجز.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="tab-add" class="section">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">إضافة إعلان جديد للكاري (توثيق الموقع عبر GPS)</span>
-          <span class="hint">نموذج سريع ومريح: التقط إحداثياتك الحقيقية، حدد الأسعار، وانشر إعلانك في ثوانٍ.</span>
-        </div>
-
-        <form id="addPropertyForm">
-          <div class="grid-2">
-            <div class="field">
-              <label for="propTitle">عنوان الشقة أو المنزل *</label>
-              <input type="text" id="propTitle" required placeholder="مثال: شقة بإطلالة بحرية هادئة وقريبة من الشاطئ" />
-            </div>
-
-            <div class="field">
-              <label for="propType">النوع *</label>
-              <select id="propType" required>
-                <option value="شقة">شقة</option>
-                <option value="فيلا">فيلا</option>
-                <option value="منزل ريفي">منزل ريفي</option>
-                <option value="استوديو">استوديو</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label for="ownerNameInput">اسم الكاري (المالك) *</label>
-              <input type="text" id="ownerNameInput" required placeholder="مثال: أمين بوعلام" />
-            </div>
-
-            <div class="field">
-              <label for="propStatus">الحالة الأولية</label>
-              <select id="propStatus">
-                <option value="available">متاح (يظهر للزبائن فوراً)</option>
-                <option value="busy">مشغول (يُخفى فوراً من القائمة والخريطة)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="propDesc">وصف المكان ونقاط الجذب للزبون *</label>
-            <textarea id="propDesc" required placeholder="اذكر عدد الغرف، الهدوء، الإطلالة، القرب من المرافق أو الأماكن السياحية..."></textarea>
-          </div>
-
-          <h3 style="font-size: 1.04rem; margin: 14px 0 10px;">تسعير الليلة حسب فترات السنة (دج)</h3>
-          <div class="grid-3">
-            <div class="field">
-              <label for="priceRegular">الأيام العادية *</label>
-              <input type="number" id="priceRegular" min="1" required placeholder="3500" />
-            </div>
-            <div class="field">
-              <label for="priceSummer">فصل الصيف *</label>
-              <input type="number" id="priceSummer" min="1" required placeholder="5200" />
-            </div>
-            <div class="field">
-              <label for="priceHoliday">العطل والأعياد *</label>
-              <input type="number" id="priceHoliday" min="1" required placeholder="6200" />
-            </div>
-          </div>
-
-          <div class="field">
-            <label>التقاط موقع المنزل الآن عبر GPS *</label>
-            <p class="hint">يُجلب موقعك الحالي بدقة ولا يُسمح بتعديله أو تحريك الدبوس يدوياً.</p>
-            <div style="margin-top: 8px;">
-              <button type="button" class="btn btn-gold" id="captureGpsBtn">
-                التقاط موقع المنزل الآن عبر GPS
-              </button>
-            </div>
-            <div class="grid-3" style="margin-top: 12px;">
-              <div>
-                <label for="propLat">خط العرض (Latitude) — مقفل</label>
-                <input type="text" id="propLat" readonly placeholder="غير ملتقط بعد" />
-              </div>
-              <div>
-                <label for="propLng">خط الطول (Longitude) — مقفل</label>
-                <input type="text" id="propLng" readonly placeholder="غير ملتقط بعد" />
-              </div>
-              <div>
-                <label for="propAcc">الدقة (متر) — مقفل</label>
-                <input type="text" id="propAcc" readonly placeholder="—" />
-              </div>
-            </div>
-            <div id="gpsStatus" class="gps-status">لم يتم التقاط إحداثيات GPS بعد.</div>
-          </div>
-
-          <div class="field">
-            <label for="propImages">صور الشقة أو المنزل</label>
-            <input type="file" id="propImages" accept="image/*" multiple />
-            <div id="imagePreview" class="preview-strip"></div>
-          </div>
-
-          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px;">
-            <button type="submit" class="btn btn-primary">نشر الإعلان فوراً</button>
-            <button type="reset" class="btn btn-outline">تفريغ النموذج</button>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <section id="tab-owner" class="section">
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">لوحة الكاري — تحكم سريع بالحالة والرزنامة</span>
-          <span class="hint">حوّل بين «متاح» و«مشغول» بضغطة واحدة، أو حدد فترة حجز مباشرة من الرزنامة.</span>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>الشقة / المنزل</th>
-                <th>الحالة</th>
-                <th>تبديل سريع</th>
-                <th>تحديد فترة حجز / إشغال (الرزنامة)</th>
-              </tr>
-            </thead>
-            <tbody id="ownerPropertiesBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">سجل الحجوزات والدردشات</span>
-          <span class="hint">يتضمن طرق الدفع (الدفع عند الاستلام / بريدي موب) والفترات المحجوزة.</span>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>الشقة / المنزل</th>
-                <th>الزبون</th>
-                <th>الفترة والليالي</th>
-                <th>الإجمالي</th>
-                <th>الدفع والوصل</th>
-              </tr>
-            </thead>
-            <tbody id="bookingsBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <div id="bookingModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h2 id="bookingModalTitle" style="font-size: 1.18rem;">حجز الشقة</h2>
-        <button type="button" class="close-btn" id="closeBookingModal" aria-label="إغلاق">&times;</button>
-      </div>
-
-      <form id="bookingForm">
-        <input type="hidden" id="bookingPropId" />
-
-        <div class="field">
-          <label for="renterName">الاسم الكامل *</label>
-          <input type="text" id="renterName" required placeholder="الاسم الكامل" />
-        </div>
-
-        <div class="field">
-          <label for="renterPhone">رقم الهاتف *</label>
-          <input type="text" id="renterPhone" required placeholder="0550 00 00 00" />
-        </div>
-
-        <div class="grid-2">
-          <div class="field">
-            <label for="checkInDate">تاريخ الدخول *</label>
-            <input type="date" id="checkInDate" required />
-          </div>
-          <div class="field">
-            <label for="checkOutDate">تاريخ الخروج *</label>
-            <input type="date" id="checkOutDate" required />
-          </div>
-        </div>
-
-        <div class="field">
-          <label for="seasonType">فترة السنة المعتمدة للتسعير *</label>
-          <select id="seasonType" required>
-            <option value="regular">الأيام العادية</option>
-            <option value="summer">فصل الصيف</option>
-            <option value="holiday">العطل والأعياد</option>
-          </select>
-        </div>
-
-        <div class="calc-summary">
-          <div>عدد الليالي: <strong id="calcNights">0</strong></div>
-          <div>سعر الليلة: <strong id="calcNightRate">0</strong> دج</div>
-          <div style="margin-top: 6px; font-size: 1.05rem;">
-            السعر الإجمالي: <strong id="calcTotal">0</strong> دج
-          </div>
-          <div id="discountHint" class="hint" style="margin-top:4px; color: var(--primary-dark); font-weight:700;"></div>
-        </div>
-
-        <div class="field">
-          <label for="paymentMethod">طريقة الدفع *</label>
-          <select id="paymentMethod" required>
-            <option value="cod">الدفع عند الاستلام</option>
-            <option value="baridimob">بريدي موب (BaridiMob)</option>
-          </select>
-        </div>
-
-        <div id="baridiMobFields" style="display: none;">
-          <div class="rip-box">
-            <strong>معلومات حساب بريدي موب (RIP):</strong><br />
-            RIP: <code>00799999002456789012</code><br />
-            الاسم: <code>منصة داري للكراء</code>
-          </div>
-          <div class="field">
-            <label for="receiptImage">رفع صورة وصل الدفع (BaridiMob) *</label>
-            <input type="file" id="receiptImage" accept="image/*" />
-            <div id="receiptPreview" class="preview-strip"></div>
-          </div>
-        </div>
-
-        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px;">
-          <button type="button" class="btn btn-outline" id="cancelBookingBtn">إلغاء</button>
-          <button type="submit" class="btn btn-primary">تأكيد الحجز وتحويل الحالة إلى مشغول</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="chatModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="chatModalTitle">
-    <div class="modal-box">
-      <div class="modal-header">
-        <div>
-          <h2 id="chatModalTitle" style="font-size: 1.15rem;">دردشة مع الكاري</h2>
-          <div id="chatSubtitle" class="hint"></div>
-        </div>
-        <button type="button" class="close-btn" id="closeChatModal" aria-label="إغلاق">&times;</button>
-      </div>
-
-      <div id="chatMessages" class="chat-box"></div>
-
-      <form id="chatForm" style="display:flex; gap:8px;">
-        <input type="text" id="chatInput" required placeholder="اسأل الكاري عن الشقة، المواعيد، أو السعر..." />
-        <button type="submit" class="btn btn-primary">إرسال</button>
-      </form>
-    </div>
-  </div>
-
-  <script>
-    const STORAGE_KEYS = {
-      PROPERTIES: "dari_pro_properties_v7",
-      BOOKINGS: "dari_pro_bookings_v7",
-      CHATS: "dari_pro_chats_v7"
-    };
-
-    const IMG_BLOC = "./bloc.jpg";
-    const IMG_PHARE = "./phare.jpg";
-    const IMG_PICINE = "./picine.jpg";
-
-    const DEMO_PROPERTIES = [
-      {
-        id: "prop-1",
-        title: "شقة مريحة في عمارة قريبة من الخدمات والوسط",
-        type: "شقة",
-        ownerName: "أمين بوعلام",
-        status: "available",
-        description: "غرفتان واسعتان، تهوية ممتازة، هدوء تام ومناسبة للراحة أو العمل القريب.",
-        prices: { regular: 3800, summer: 5200, holiday: 6000 },
-        bookedRanges: [],
-        gps: { lat: 36.818, lng: 5.716, accuracy: 10 },
-        images: [IMG_BLOC]
-      },
-      {
-        id: "prop-2",
-        title: "فيلا ومسبح خاص وإقامة عائلية هادئة",
-        type: "فيلا",
-        ownerName: "سفيان منصور",
-        status: "available",
-        description: "إقامة عائلية بمسبح وفضاء هادئ ومريح للراحة والاستجمام.",
-        prices: { regular: 7200, summer: 9800, holiday: 11500 },
-        bookedRanges: [{ from: "2026-12-10", to: "2026-12-13", label: "فترة محجوزة" }],
-        gps: { lat: 36.7538, lng: 3.0588, accuracy: 12 },
-        images: [IMG_PICINE]
-      },
-      {
-        id: "prop-3",
-        title: "إقامة قرب المنارة (مشغول حالياً)",
-        type: "استوديو",
-        ownerName: "ياسين كحلول",
-        status: "busy",
-        description: "مشغول حالياً لذا لا يظهر ضمن الشقق المتاحة.",
-        prices: { regular: 2900, summer: 3800, holiday: 4400 },
-        bookedRanges: [],
-        gps: { lat: 36.25, lng: 6.65, accuracy: 14 },
-        images: [IMG_PHARE]
-      }
-    ];
-
-    function deepCopy(obj) {
-      return JSON.parse(JSON.stringify(obj));
-    }
-
-    const StorageAdapter = {
-      async getProperties() {
-        const raw = localStorage.getItem(STORAGE_KEYS.PROPERTIES);
-        if (!raw) {
-          localStorage.setItem(STORAGE_KEYS.PROPERTIES, JSON.stringify(DEMO_PROPERTIES));
-          return deepCopy(DEMO_PROPERTIES);
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>داري DZ | منصة كراء المنازل والشقق في الجزائر</title>
+    
+    <!-- Google Fonts: Cairo for Arabic & Inter for French -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Leaflet / Map Simulation CSS (Ready for Mapbox GL JS) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dzGreen: '#006233',
+                        dzGreenDark: '#004d28',
+                        dzRed: '#D21034',
+                        dzLight: '#F4F7F5'
+                    },
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        french: ['Inter', 'sans-serif']
+                    }
+                }
+            }
         }
-        return JSON.parse(raw);
-      },
-      async saveProperties(list) {
-        localStorage.setItem(STORAGE_KEYS.PROPERTIES, JSON.stringify(list));
-      },
-      async getBookings() {
-        const raw = localStorage.getItem(STORAGE_KEYS.BOOKINGS);
-        return raw ? JSON.parse(raw) : [];
-      },
-      async saveBookings(list) {
-        localStorage.setItem(STORAGE_KEYS.BOOKINGS, JSON.stringify(list));
-      },
-      async getChats() {
-        const raw = localStorage.getItem(STORAGE_KEYS.CHATS);
-        return raw ? JSON.parse(raw) : {};
-      },
-      async saveChats(mapObj) {
-        localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(mapObj));
-      },
-      async resetAll() {
-        localStorage.removeItem(STORAGE_KEYS.PROPERTIES);
-        localStorage.removeItem(STORAGE_KEYS.BOOKINGS);
-        localStorage.removeItem(STORAGE_KEYS.CHATS);
-      }
-    };
+    </script>
 
-    let properties = [];
-    let bookings = [];
-    let chatsByProp = {};
-    let userCoords = null;
-    let capturedGps = null;
-    let uploadedPropImages = [];
-    let uploadedReceiptBase64 = "";
-    let currentBookingProp = null;
-    let currentChatProp = null;
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; }
+        body[dir="ltr"] { font-family: 'Inter', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #006233; border-radius: 10px; }
 
-    const map = L.map("browseMap").setView([36.818, 5.716], 7);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: "&copy; OpenStreetMap contributors"
-    }).addTo(map);
-    const markersLayer = L.layerGroup().addTo(map);
+        /* Map Container */
+        #map { height: 420px; width: 100%; border-radius: 1rem; z-index: 10; }
+        
+        /* Pulse Animation for Live Chat */
+        .pulse-dot {
+            box-shadow: 0 0 0 0 rgba(0, 98, 51, 0.7);
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 98, 51, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(0, 98, 51, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 98, 51, 0); }
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased">
 
-    function renderMapMarkers(list) {
-      markersLayer.clearLayers();
-      const bounds = [];
+    <!-- ==================== HEADER & NAVIGATION ==================== -->
+    <header class="bg-white shadow-sm sticky top-0 z-40 border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                
+                <!-- Brand Logo (Algerian Colors) -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <div class="w-11 h-11 rounded-xl bg-dzGreen flex items-center justify-center text-white relative overflow-hidden shadow-md">
+                        <i class="fa-solid fa-house-chimney text-xl z-10"></i>
+                        <span class="absolute -bottom-1 -left-1 w-4 h-4 bg-dzRed rounded-full"></span>
+                    </div>
+                    <div>
+                        <span class="text-2xl font-extrabold text-dzGreen tracking-tight">داري<span class="text-dzRed">DZ</span></span>
+                        <p class="text-[11px] text-gray-500 -mt-1" data-i18n="tagline">كراء المنازل عبر 58 ولاية</p>
+                    </div>
+                </div>
 
-      if (userCoords) {
-        L.circleMarker([userCoords.lat, userCoords.lng], {
-          radius: 8,
-          color: "#b45309",
-          fillColor: "#f59e0b",
-          fillOpacity: 0.9
-        })
-          .addTo(markersLayer)
-          .bindPopup("موقعك الحالي");
-        bounds.push([userCoords.lat, userCoords.lng]);
-      }
+                <!-- Role Switcher (Tenant vs Owner) -->
+                <div class="hidden md:flex bg-gray-100 p-1 rounded-full border border-gray-200">
+                    <button id="btnRoleTenant" onclick="switchRole('tenant')" class="px-5 py-2 rounded-full text-sm font-bold bg-dzGreen text-white shadow transition">
+                        <i class="fa-solid fa-magnifying-glass ml-1"></i> <span data-i18n="roleTenant">مستأجر (بحث وحجز)</span>
+                    </button>
+                    <button id="btnRoleOwner" onclick="switchRole('owner')" class="px-5 py-2 rounded-full text-sm font-bold text-gray-600 hover:text-dzGreen transition">
+                        <i class="fa-solid fa-key ml-1"></i> <span data-i18n="roleOwner">مؤجر (أضف عقارك)</span>
+                    </button>
+                </div>
 
-      list.forEach((p) => {
-        if (p.status !== "available" || !p.gps) return;
-        const distHtml =
-          typeof p._distanceKm === "number"
-            ? `<span style="color:#b45309; font-weight:700;">يبعد ~${p._distanceKm.toFixed(1)} كم</span><br/>`
-            : "";
-        const marker = L.marker([p.gps.lat, p.gps.lng]).addTo(markersLayer);
-        marker.bindPopup(`
-          <div style="min-width:195px; text-align:right; direction:rtl;">
-            <strong>${escapeHtml(p.title)}</strong><br/>
-            <span style="color:#0f766e; font-weight:700;">${escapeHtml(p.type)}</span><br/>
-            ${distHtml}
-            <span>عادي: ${p.prices.regular} دج | صيف: ${p.prices.summer} دج</span><br/>
-            <div style="margin-top:8px; display:flex; gap:6px;">
-              <button type="button" onclick="openBookingModal('${p.id}')"
-                style="background:#0f766e; color:#fff; border:none; padding:5px 10px; border-radius:6px; cursor:pointer; font-weight:700;">
-                حجز
-              </button>
-              <button type="button" onclick="openChatModal('${p.id}')"
-                style="background:#ecfeff; color:#0e7490; border:1px solid #a5f3fc; padding:5px 10px; border-radius:6px; cursor:pointer; font-weight:700;">
-                دردشة
-              </button>
+                <!-- Right Controls: Language RTL/LTR + Chat + Profile -->
+                <div class="flex items-center gap-3">
+                    <!-- Language Toggle -->
+                    <button onclick="toggleLanguage()" class="px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-bold hover:bg-gray-50 flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-globe text-dzGreen"></i>
+                        <span id="langLabel">Français (LTR)</span>
+                    </button>
+
+                    <!-- Real-Time Chat Button -->
+                    <button onclick="toggleChat()" class="relative p-2.5 rounded-full bg-dzLight text-dzGreen hover:bg-dzGreen hover:text-white transition">
+                        <i class="fa-regular fa-comments text-lg"></i>
+                        <span class="absolute top-0 right-0 w-3 h-3 bg-dzRed rounded-full border-2 border-white"></span>
+                    </button>
+
+                    <!-- Mobile Role Button -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-gray-600">
+                        <i class="fa-solid fa-bars text-xl"></i>
+                    </button>
+                </div>
             </div>
-          </div>
-        `);
-        bounds.push([p.gps.lat, p.gps.lng]);
-      });
 
-      if (bounds.length > 0) {
-        map.fitBounds(bounds, { padding: [35, 35], maxZoom: 13 });
-      }
-    }
+            <!-- Mobile Role Bar -->
+            <div id="mobileMenu" class="md:hidden pb-3 flex gap-2">
+                <button onclick="switchRole('tenant')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-dzGreen text-white text-center">مستأجر (بحث)</button>
+                <button onclick="switchRole('owner')" class="flex-1 py-2 rounded-lg text-xs font-bold bg-gray-100 text-gray-700 text-center">مؤجر (إضافة عقار)</button>
+            </div>
+        </div>
+    </header>
 
-    function distanceKm(lat1, lon1, lat2, lon2) {
-      const R = 6371;
-      const toRad = (v) => (v * Math.PI) / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a =
-        Math.sin(dLat / 2) ** 2 +
-        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
+    <!-- ==================== TENANT VIEW (SEARCH, MAP, LISTINGS) ==================== -->
+    <main id="tenantView" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- Hero Search & Filters Bar -->
+        <section class="bg-white rounded-2xl shadow-md p-5 mb-8 border border-gray-100">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                
+                <!-- 58 Wilayas Selector -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1.5" data-i18n="wilayaLabel">
+                        <i class="fa-solid fa-location-dot text-dzRed ml-1"></i> الولاية (58 ولاية)
+                    </label>
+                    <select id="wilayaSelect" onchange="filterProperties()" class="w-full rounded-xl border-gray-200 bg-gray-50 p-3 text-sm font-semibold focus:ring-2 focus:ring-dzGreen focus:outline-none border">
+                        <option value="all">كل الولايات (58 ولاية)</option>
+                        <!-- Populated dynamically via JS with all 58 Algerian Wilayas -->
+                    </select>
+                </div>
 
-    function hasRangeOverlap(startA, endA, startB, endB) {
-      if (!startA || !endA || !startB || !endB) return false;
-      return startA < endB && endA > startB;
-    }
+                <!-- Property Type -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1.5" data-i18n="typeLabel">
+                        <i class="fa-solid fa-building text-dzGreen ml-1"></i> نوع العقار
+                    </label>
+                    <select id="typeSelect" onchange="filterProperties()" class="w-full rounded-xl border-gray-200 bg-gray-50 p-3 text-sm font-semibold focus:ring-2 focus:ring-dzGreen focus:outline-none border">
+                        <option value="all">الكل (شقة، فيلا، منزل ريفي)</option>
+                        <option value="apartment">شقة (Appartement)</option>
+                        <option value="villa">فيلا (Villa)</option>
+                        <option value="rural">منزل ريفي (Maison rurale)</option>
+                    </select>
+                </div>
 
-    function isAvailableForSearch(prop, searchFrom, searchTo) {
-      if (prop.status !== "available") return false;
-      if (searchFrom && searchTo && searchTo > searchFrom) {
-        const ranges = prop.bookedRanges || [];
-        const conflict = ranges.some((r) => hasRangeOverlap(searchFrom, searchTo, r.from, r.to));
-        if (conflict) return false;
-      }
-      return true;
-    }
+                <!-- Rental Duration (Daily / Weekly / Monthly) -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1.5" data-i18n="durationLabel">
+                        <i class="fa-regular fa-calendar text-dzGreen ml-1"></i> مدة الكراء
+                    </label>
+                    <select id="durationSelect" onchange="filterProperties()" class="w-full rounded-xl border-gray-200 bg-gray-50 p-3 text-sm font-semibold focus:ring-2 focus:ring-dzGreen focus:outline-none border">
+                        <option value="daily">يومي (Par jour)</option>
+                        <option value="weekly">أسبوعي (Par semaine)</option>
+                        <option value="monthly">شهري (Par mois)</option>
+                    </select>
+                </div>
 
-    function getFilteredAvailableProperties() {
-      const selectedType = document.getElementById("filterType").value;
-      const searchFrom = document.getElementById("searchCheckIn").value;
-      const searchTo = document.getElementById("searchCheckOut").value;
+                <!-- Price Type (Fixed vs Negotiable) -->
+                <div>
+                    <label class="block text-xs font-bold text-gray-600 mb-1.5" data-i18n="priceTypeLabel">
+                        <i class="fa-solid fa-tags text-dzRed ml-1"></i> طبيعة السعر
+                    </label>
+                    <select id="negotiableSelect" onchange="filterProperties()" class="w-full rounded-xl border-gray-200 bg-gray-50 p-3 text-sm font-semibold focus:ring-2 focus:ring-dzGreen focus:outline-none border">
+                        <option value="all">الكل (ثابت وقابل للتفاوض)</option>
+                        <option value="fixed">سعر ثابت (Prix fixe)</option>
+                        <option value="negotiable">قابل للتفاوض (Négociable)</option>
+                    </select>
+                </div>
 
-      let list = properties
-        .filter((p) => isAvailableForSearch(p, searchFrom, searchTo))
-        .filter((p) => selectedType === "ALL" || p.type === selectedType)
-        .map((p) => {
-          const copy = deepCopy(p);
-          if (userCoords && p.gps) {
-            copy._distanceKm = distanceKm(userCoords.lat, userCoords.lng, p.gps.lat, p.gps.lng);
-          }
-          return copy;
+                <!-- Toggle GPS Map Button -->
+                <div>
+                    <button onclick="toggleMapSection()" class="w-full bg-dzGreen hover:bg-dzGreenDark text-white font-bold py-3 px-4 rounded-xl shadow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                        <span id="mapToggleText">إخفاء/إظهار الخريطة GPS</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- GPS Map Search with Radius Filter (Mapbox / Leaflet Ready) -->
+        <section id="mapSection" class="bg-white rounded-2xl shadow-md p-4 mb-8 border border-gray-100">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4 pb-3 border-b border-gray-100">
+                <div>
+                    <h2 class="text-lg font-extrabold text-gray-800 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-dzRed inline-block"></span>
+                        البحث الجغرافي عبر GPS ونطاق المسافة
+                    </h2>
+                    <p class="text-xs text-gray-500">حدد موقعك أو انقر على الخريطة لتصفية العقارات القريبة منك</p>
+                </div>
+                
+                <!-- Radius Slider & Locate Me -->
+                <div class="flex flex-wrap items-center gap-4 w-full md:w-auto">
+                    <button onclick="locateUserGPS()" class="bg-dzLight text-dzGreen border border-dzGreen/30 hover:bg-dzGreen hover:text-white px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-crosshairs"></i> موقعي الحالي GPS
+                    </button>
+                    
+                    <div class="flex items-center gap-2 bg-gray-50 px-3 py-1.5 rounded-lg border">
+                        <span class="text-xs font-bold text-gray-600">نطاق البحث:</span>
+                        <input type="range" id="radiusSlider" min="5" max="150" value="50" oninput="updateRadius(this.value)" class="accent-dzGreen cursor-pointer w-24">
+                        <span id="radiusValue" class="text-xs font-extrabold text-dzRed w-14">50 كم</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Map Canvas -->
+            <div id="map"></div>
+        </section>
+
+        <!-- Properties Grid -->
+        <section>
+            <div class="flex justify-between items-center mb-5">
+                <h2 class="text-xl font-extrabold text-gray-800">
+                    العقارات المتاحة للكراء <span id="resultsCount" class="text-sm font-bold bg-dzGreen/10 text-dzGreen px-3 py-0.5 rounded-full mr-2">6 عقارات</span>
+                </h2>
+                <div class="text-xs text-gray-500 flex items-center gap-2">
+                    <span class="inline-block w-2 h-2 rounded-full bg-dzGreen"></span> دفع آمن: CCP • BaridiMob • CIB • الذهبية
+                </div>
+            </div>
+
+            <div id="propertiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Cards rendered via JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== OWNER VIEW (LIST A PROPERTY) ==================== -->
+    <main id="ownerView" class="hidden max-w-4xl mx-auto px-4 sm:px-6 py-8">
+        <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 border-t-4 border-dzGreen">
+            <div class="flex items-center justify-between mb-6 pb-4 border-b">
+                <div>
+                    <h1 class="text-2xl font-extrabold text-dzGreen">أضف عقارك للكراء في الجزائر</h1>
+                    <p class="text-sm text-gray-500">استقبل طلبات الحجز مباشرة وابدأ بتحقيق دخل إضافي</p>
+                </div>
+                <span class="bg-dzRed/10 text-dzRed text-xs font-bold px-3 py-1 rounded-full">حساب مؤجر (Owner)</span>
+            </div>
+
+            <form id="addPropertyForm" onsubmit="handleAddProperty(event)" class="space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">عنوان الإعلان</label>
+                        <input type="text" id="propTitle" required placeholder="مثال: شقة F3 فاخرة مطلة على البحر" class="w-full rounded-xl border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-dzGreen outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">الولاية (من 1 إلى 58)</label>
+                        <select id="ownerWilayaSelect" required class="w-full rounded-xl border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-dzGreen outline-none"></select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">نوع العقار</label>
+                        <select id="propType" class="w-full rounded-xl border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-dzGreen outline-none">
+                            <option value="apartment">شقة (Apartment)</option>
+                            <option value="villa">فيلا (Villa)</option>
+                            <option value="rural">منزل ريفي (Rural House)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">السعر اليومي (بالدينار الجزائري DZD)</label>
+                        <input type="number" id="propPriceDaily" required placeholder="مثال: 6500" class="w-full rounded-xl border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-dzGreen outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">سياسة التسعير</label>
+                        <select id="propNegotiable" class="w-full rounded-xl border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-dzGreen outline-none">
+                            <option value="fixed">سعر ثابت (Fixe)</option>
+                            <option value="negotiable">قابل للتفاوض (Négociable)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-gray-700 mb-1">طرق الدفع المقبولة</label>
+                        <div class="flex flex-wrap gap-2 pt-2">
+                            <label class="flex items-center gap-1 text-xs bg-gray-100 px-2.5 py-1.5 rounded-lg cursor-pointer">
+                                <input type="checkbox" checked class="accent-dzGreen"> BaridiMob
+                            </label>
+                            <label class="flex items-center gap-1 text-xs bg-gray-100 px-2.5 py-1.5 rounded-lg cursor-pointer">
+                                <input type="checkbox" checked class="accent-dzGreen"> CCP
+                            </label>
+                            <label class="flex items-center gap-1 text-xs bg-gray-100 px-2.5 py-1.5 rounded-lg cursor-pointer">
+                                <input type="checkbox" checked class="accent-dzGreen"> CIB / الذهبية
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">وصف العقار والمرافق</label>
+                    <textarea id="propDesc" rows="3" required placeholder="اذكر عدد الغرف، القرب من الشاطئ أو وسط المدينة، توفر الماء والإنترنت..." class="w-full rounded-xl border border-gray-300 p-3 text-sm focus:ring-2 focus:ring-dzGreen outline-none"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-3">
+                    <button type="button" onclick="switchRole('tenant')" class="px-6 py-3 rounded-xl border border-gray-300 text-sm font-bold text-gray-600 hover:bg-gray-50">إلغاء</button>
+                    <button type="submit" class="px-8 py-3 rounded-xl bg-dzGreen hover:bg-dzGreenDark text-white text-sm font-bold shadow-md transition">
+                        <i class="fa-solid fa-plus ml-1"></i> نشر العقار الآن
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- ==================== BOOKING & ALGERIAN PAYMENT MODAL ==================== -->
+    <div id="bookingModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl animate-fade-in">
+            <!-- Modal Header -->
+            <div class="bg-dzGreen text-white p-5 flex justify-between items-center">
+                <div>
+                    <h3 id="modalPropTitle" class="font-extrabold text-lg">حجز العقار</h3>
+                    <p id="modalPropLocation" class="text-xs text-green-100"></p>
+                </div>
+                <button onclick="closeBookingModal()" class="text-white/80 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[85vh] overflow-y-auto">
+                <!-- Calendar Date Picker -->
+                <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                    <h4 class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
+                        <i class="fa-regular fa-calendar-check text-dzGreen"></i> نظام الحجز بالتقويم
+                    </h4>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">تاريخ الدخول</label>
+                            <input type="date" id="checkInDate" onchange="calculateTotal()" class="w-full border rounded-lg p-2 text-sm bg-white">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-500 mb-1">تاريخ المغادرة</label>
+                            <input type="date" id="checkOutDate" onchange="calculateTotal()" class="w-full border rounded-lg p-2 text-sm bg-white">
+                        </div>
+                    </div>
+                    <div class="mt-3 flex justify-between items-center text-sm pt-2 border-t">
+                        <span class="text-gray-600">المجموع التقديري (<span id="totalDays">1</span> ليلة):</span>
+                        <span id="totalPriceDZD" class="font-extrabold text-lg text-dzGreen">0 دج</span>
+                    </div>
+                </div>
+
+                <!-- Negotiate Option if Available -->
+                <div id="negotiateBox" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-xl">
+                    <label class="block text-xs font-bold text-amber-800 mb-1">هذا السعر قابل للتفاوض! اقترح سعرك (دج):</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="offerPrice" placeholder="أدخل السعر المقترح" class="flex-1 border rounded-lg px-3 py-1.5 text-sm bg-white">
+                        <button type="button" onclick="sendOfferToChat()" class="bg-amber-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-amber-700">إرسال للمؤجر</button>
+                    </div>
+                </div>
+
+                <!-- Algerian Payment Methods -->
+                <div>
+                    <h4 class="text-sm font-bold text-gray-800 mb-2.5 flex items-center gap-2">
+                        <i class="fa-solid fa-credit-card text-dzRed"></i> اختر وسيلة الدفع الجزائرية
+                    </h4>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="border-2 border-dzGreen bg-dzGreen/5 rounded-xl p-3 flex items-center gap-2.5 cursor-pointer">
+                            <input type="radio" name="paymentMethod" value="BaridiMob" checked class="accent-dzGreen">
+                            <div>
+                                <div class="text-xs font-extrabold text-gray-800">BaridiMob</div>
+                                <div class="text-[10px] text-gray-500">تحويل فوري RIP</div>
+                            </div>
+                        </label>
+
+                        <label class="border border-gray-200 hover:border-dzGreen rounded-xl p-3 flex items-center gap-2.5 cursor-pointer">
+                            <input type="radio" name="paymentMethod" value="Edahabia" class="accent-dzGreen">
+                            <div>
+                                <div class="text-xs font-extrabold text-gray-800">البطاقة الذهبية</div>
+                                <div class="text-[10px] text-gray-500">بريد الجزائر</div>
+                            </div>
+                        </label>
+
+                        <label class="border border-gray-200 hover:border-dzGreen rounded-xl p-3 flex items-center gap-2.5 cursor-pointer">
+                            <input type="radio" name="paymentMethod" value="CIB" class="accent-dzGreen">
+                            <div>
+                                <div class="text-xs font-extrabold text-gray-800">بطاقة CIB</div>
+                                <div class="text-[10px] text-gray-500">الدفع البنكي المشترك</div>
+                            </div>
+                        </label>
+
+                        <label class="border border-gray-200 hover:border-dzGreen rounded-xl p-3 flex items-center gap-2.5 cursor-pointer">
+                            <input type="radio" name="paymentMethod" value="CCP" class="accent-dzGreen">
+                            <div>
+                                <div class="text-xs font-extrabold text-gray-800">حساب CCP</div>
+                                <div class="text-[10px] text-gray-500">وصل بريدي</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Confirm Button -->
+                <button onclick="confirmBooking()" class="w-full bg-dzGreen hover:bg-dzGreenDark text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-lock"></i> تأكيد الحجز والدفع الآن
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== REAL-TIME CHAT DRAWER ==================== -->
+    <div id="chatDrawer" class="hidden fixed bottom-4 left-4 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-gray-200 z-50 overflow-hidden">
+        <div class="bg-dzGreen text-white p-4 flex justify-between items-center">
+            <div class="flex items-center gap-2.5">
+                <div class="relative">
+                    <div class="w-9 h-9 rounded-full bg-white text-dzGreen font-bold flex items-center justify-center">م</div>
+                    <span class="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-400 rounded-full pulse-dot"></span>
+                </div>
+                <div>
+                    <h4 id="chatOwnerName" class="text-sm font-bold">كريم بن علي (مؤجر)</h4>
+                    <span class="text-[10px] text-green-200">متصل الآن • يرد خلال دقائق</span>
+                </div>
+            </div>
+            <button onclick="toggleChat()" class="text-white/80 hover:text-white">
+                <i class="fa-solid fa-minus"></i>
+            </button>
+        </div>
+
+        <!-- Messages Area -->
+        <div id="chatMessages" class="h-64 p-4 overflow-y-auto space-y-3 bg-gray-50 text-xs">
+            <div class="bg-white p-3 rounded-xl rounded-tr-none shadow-sm border border-gray-100 max-w-[85%]">
+                <p class="text-gray-700">السلام عليكم! مرحباً بك في داري DZ. هل لديك أي استفسار حول الشقة أو التواريخ المتاحة؟</p>
+                <span class="text-[10px] text-gray-400 mt-1 block">10:15 م</span>
+            </div>
+        </div>
+
+        <!-- Chat Input -->
+        <form onsubmit="sendChatMessage(event)" class="p-3 bg-white border-t flex gap-2">
+            <input type="text" id="chatInput" placeholder="اكتب رسالتك للمؤجر..." class="flex-1 bg-gray-100 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-dzGreen">
+            <button type="submit" class="bg-dzGreen text-white w-9 h-9 rounded-xl flex items-center justify-center hover:bg-dzGreenDark transition">
+                <i class="fa-solid fa-paper-plane text-xs"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-gray-200 mt-16 py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <div class="flex justify-center items-center gap-2 mb-3">
+                <span class="w-3 h-3 rounded-full bg-dzGreen"></span>
+                <span class="w-3 h-3 rounded-full bg-gray-200 border"></span>
+                <span class="w-3 h-3 rounded-full bg-dzRed"></span>
+            </div>
+            <p class="text-sm font-bold text-gray-700">داري DZ - المنصة الجزائرية الأولى لكراء المنازل والشقق عبر 58 ولاية</p>
+            <p class="text-xs text-gray-500 mt-1">ندعم الدفع الإلكتروني الجزائري: CCP • BaridiMob • CIB • البطاقة الذهبية</p>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // 1. All 58 Algerian Wilayas (Arabic & French)
+        const wilayas58 = [
+            { code: "01", ar: "أدرار", fr: "Adrar", lat: 27.8742, lng: -0.2939 },
+            { code: "02", ar: "الشلف", fr: "Chlef", lat: 36.1652, lng: 1.3345 },
+            { code: "03", ar: "الأغواط", fr: "Laghouat", lat: 33.8000, lng: 2.8651 },
+            { code: "04", ar: "أم البواقي", fr: "Oum El Bouaghi", lat: 35.8754, lng: 7.1135 },
+            { code: "05", ar: "باتنة", fr: "Batna", lat: 35.5559, lng: 6.1741 },
+            { code: "06", ar: "بجاية", fr: "Béjaïa", lat: 36.7509, lng: 5.0567 },
+            { code: "07", ar: "بسكرة", fr: "Biskra", lat: 34.8481, lng: 5.7248 },
+            { code: "08", ar: "بشار", fr: "Béchar", lat: 31.6167, lng: -2.2167 },
+            { code: "09", ar: "البليدة", fr: "Blida", lat: 36.4700, lng: 2.8277 },
+            { code: "10", ar: "البويرة", fr: "Bouira", lat: 36.3749, lng: 3.9020 },
+            { code: "11", ar: "تمنراست", fr: "Tamanrasset", lat: 22.7850, lng: 5.5228 },
+            { code: "12", ar: "تبسة", fr: "Tébessa", lat: 35.4042, lng: 8.1242 },
+            { code: "13", ar: "تلمسان", fr: "Tlemcen", lat: 34.8783, lng: -1.3150 },
+            { code: "14", ar: "تيارت", fr: "Tiaret", lat: 35.3710, lng: 1.3170 },
+            { code: "15", ar: "تيزي وزو", fr: "Tizi Ouzou", lat: 36.7118, lng: 4.0459 },
+            { code: "16", ar: "الجزائر العاصمة", fr: "Alger", lat: 36.7538, lng: 3.0588 },
+            { code: "17", ar: "الجلفة", fr: "Djelfa", lat: 34.6728, lng: 3.2630 },
+            { code: "18", ar: "جيجل", fr: "Jijel", lat: 36.8205, lng: 5.7667 },
+            { code: "19", ar: "سطيف", fr: "Sétif", lat: 36.1898, lng: 5.4108 },
+            { code: "20", ar: "سعيدة", fr: "Saïda", lat: 34.8303, lng: 0.1517 },
+            { code: "21", ar: "سكيكدة", fr: "Skikda", lat: 36.8762, lng: 6.9092 },
+            { code: "22", ar: "سيدي بلعباس", fr: "Sidi Bel Abbès", lat: 35.1899, lng: -0.6308 },
+            { code: "23", ar: "عنابة", fr: "Annaba", lat: 36.9000, lng: 7.7667 },
+            { code: "24", ar: "قالمة", fr: "Guelma", lat: 36.4621, lng: 7.4261 },
+            { code: "25", ar: "قسنطينة", fr: "Constantine", lat: 36.3650, lng: 6.6147 },
+            { code: "26", ar: "المدية", fr: "Médéa", lat: 36.2642, lng: 2.7539 },
+            { code: "27", ar: "مستغانم", fr: "Mostaganem", lat: 35.9311, lng: 0.0892 },
+            { code: "28", ar: "المسيلة", fr: "M'Sila", lat: 35.7058, lng: 4.5419 },
+            { code: "29", ar: "معسكر", fr: "Mascara", lat: 35.3966, lng: 0.1403 },
+            { code: "30", ar: "ورقلة", fr: "Ouargla", lat: 31.9493, lng: 5.3250 },
+            { code: "31", ar: "وهران", fr: "Oran", lat: 35.6971, lng: -0.6308 },
+            { code: "32", ar: "البيض", fr: "El Bayadh", lat: 33.6832, lng: 1.0193 },
+            { code: "33", ar: "إليزي", fr: "Illizi", lat: 26.4833, lng: 8.4667 },
+            { code: "34", ar: "برج بوعريريج", fr: "Bordj Bou Arreridj", lat: 36.0732, lng: 4.7611 },
+            { code: "35", ar: "بومرداس", fr: "Boumerdès", lat: 36.7664, lng: 3.4772 },
+            { code: "36", ar: "الطارف", fr: "El Tarf", lat: 36.7672, lng: 8.3138 },
+            { code: "37", ar: "تندوف", fr: "Tindouf", lat: 27.6711, lng: -8.1474 },
+            { code: "38", ar: "تيسمسيلت", fr: "Tissemsilt", lat: 35.6072, lng: 1.8108 },
+            { code: "39", ar: "الوادي", fr: "El Oued", lat: 33.3561, lng: 6.8632 },
+            { code: "40", ar: "خنشلة", fr: "Khenchela", lat: 35.4358, lng: 7.1433 },
+            { code: "41", ar: "سوق أهراس", fr: "Souk Ahras", lat: 36.2864, lng: 7.9511 },
+            { code: "42", ar: "تيبازة", fr: "Tipaza", lat: 36.5897, lng: 2.4475 },
+            { code: "43", ar: "ميلة", fr: "Mila", lat: 36.4503, lng: 6.2644 },
+            { code: "44", ar: "عين الدفلى", fr: "Aïn Defla", lat: 36.2640, lng: 1.9679 },
+            { code: "45", ar: "النعامة", fr: "Naâma", lat: 33.2667, lng: -0.3167 },
+            { code: "46", ar: "عين تموشنت", fr: "Aïn Témouchent", lat: 35.2975, lng: -1.1404 },
+            { code: "47", ar: "غرداية", fr: "Ghardaïa", lat: 32.4909, lng: 3.6735 },
+            { code: "48", ar: "غليزان", fr: "Relizane", lat: 35.7373, lng: 0.5560 },
+            { code: "49", ar: "تيميمون", fr: "Timimoun", lat: 29.2639, lng: 0.2310 },
+            { code: "50", ar: "برج باجي مختار", fr: "Bordj Badji Mokhtar", lat: 21.3275, lng: 0.9553 },
+            { code: "51", ar: "أولاد جلال", fr: "Ouled Djellal", lat: 34.4333, lng: 5.0667 },
+            { code: "52", ar: "بني عباس", fr: "Béni Abbès", lat: 30.1322, lng: -2.1667 },
+            { code: "53", ar: "عين صالح", fr: "In Salah", lat: 27.1935, lng: 2.4607 },
+            { code: "54", ar: "عين قزام", fr: "In Guezzam", lat: 19.5667, lng: 5.7667 },
+            { code: "55", ar: "تقرت", fr: "Touggourt", lat: 33.1053, lng: 6.0580 },
+            { code: "56", ar: "جانت", fr: "Djanet", lat: 24.5542, lng: 9.4844 },
+            { code: "57", ar: "المغير", fr: "El M'Ghair", lat: 33.9500, lng: 5.9242 },
+            { code: "58", ar: "المنيعة", fr: "El Meniaa", lat: 30.5792, lng: 2.8792 }
+        ];
+
+        // 2. Sample Algerian Properties Database
+        let properties = [
+            {
+                id: 1,
+                title: "شقة F3 حديثة مطلة على البحر - عين الترك",
+                wilayaCode: "31",
+                wilayaName: "وهران",
+                type: "apartment",
+                typeLabel: "شقة",
+                dailyPrice: 7500,
+                negotiable: "negotiable",
+                owner: "كريم بن علي",
+                rating: 4.9,
+                lat: 35.7410,
+                lng: -0.7530,
+                image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80",
+                payments: ["BaridiMob", "CIB", "الذهبية"]
+            },
+            {
+                id: 2,
+                title: "فيلا فاخرة بمسبح خاص - حيدرة",
+                wilayaCode: "16",
+                wilayaName: "الجزائر العاصمة",
+                type: "villa",
+                typeLabel: "فيلا",
+                dailyPrice: 22000,
+                negotiable: "fixed",
+                owner: "سارة منصوري",
+                rating: 5.0,
+                lat: 36.7460,
+                lng: 3.0380,
+                image: "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=80",
+                payments: ["CIB", "CCP", "BaridiMob"]
+            },
+            {
+                id: 3,
+                title: "منزل ريفي تقليدي وسط الطبيعة - تيكجدة",
+                wilayaCode: "10",
+                wilayaName: "البويرة",
+                type: "rural",
+                typeLabel: "منزل ريفي",
+                dailyPrice: 6000,
+                negotiable: "negotiable",
+                owner: "يوسف آيت قاسي",
+                rating: 4.8,
+                lat: 36.4470,
+                lng: 4.1280,
+                image: "https://images.unsplash.com/photo-1518780664697-55e3ad937233?auto=format&fit=crop&w=800&q=80",
+                payments: ["BaridiMob", "الذهبية"]
+            },
+            {
+                id: 4,
+                title: "شقة عائلية قرب جسر سيدي مسيد",
+                wilayaCode: "25",
+                wilayaName: "قسنطينة",
+                type: "apartment",
+                typeLabel: "شقة",
+                dailyPrice: 5500,
+                negotiable: "fixed",
+                owner: "أمين بوزيد",
+                rating: 4.7,
+                lat: 36.3720,
+                lng: 6.6180,
+                image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80",
+                payments: ["CCP", "BaridiMob", "CIB"]
+            },
+            {
+                id: 5,
+                title: "فيلا شاطئية هادئة - تيشي",
+                wilayaCode: "06",
+                wilayaName: "بجاية",
+                type: "villa",
+                typeLabel: "فيلا",
+                dailyPrice: 14000,
+                negotiable: "negotiable",
+                owner: "نادية حداد",
+                rating: 4.9,
+                lat: 36.6660,
+                lng: 5.1660,
+                image: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80",
+                payments: ["BaridiMob", "الذهبية", "CCP"]
+            },
+            {
+                id: 6,
+                title: "منزل ريفي صحراوي أصيل - بني يزقن",
+                wilayaCode: "47",
+                wilayaName: "غرداية",
+                type: "rural",
+                typeLabel: "منزل ريفي",
+                dailyPrice: 4800,
+                negotiable: "fixed",
+                owner: "إبراهيم باي",
+                rating: 4.9,
+                lat: 32.4820,
+                lng: 3.6950,
+                image: "https://images.unsplash.com/photo-1542718610-a1d656d1884c?auto=format&fit=crop&w=800&q=80",
+                payments: ["CCP", "BaridiMob"]
+            }
+        ];
+
+        let selectedProperty = null;
+        let map, radiusCircle, markersLayer;
+        let searchCenter = [36.7538, 3.0588]; // Default Algiers
+        let searchRadiusKm = 50;
+        let isRadiusActive = false;
+
+        // Initialize App
+        document.addEventListener("DOMContentLoaded", () => {
+            populateWilayas();
+            initMap();
+            renderProperties(properties);
+            
+            // Set default dates for booking modal
+            const today = new Date().toISOString().split('T')[0];
+            const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+            document.getElementById('checkInDate').value = today;
+            document.getElementById('checkOutDate').value = tomorrow;
         });
 
-      if (userCoords) {
-        list.sort((a, b) => (a._distanceKm ?? 999999) - (b._distanceKm ?? 999999));
-      }
-      return list;
-    }
-
-    function renderBrowseSection() {
-      const list = getFilteredAvailableProperties();
-      renderMapMarkers(list);
-
-      const container = document.getElementById("availableList");
-      if (list.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state" style="grid-column: 1 / -1;">
-            لا توجد شقق أو منازل متاحة تطابق هذه الشروط حالياً. جرّب تغيير التاريخ أو النوع أو إلغاء ترتيب القرب.
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = list
-        .map((p) => {
-          const fallbackForType = p.type === "فيلا" ? IMG_PICINE : IMG_BLOC;
-          const coverImg = (p.images && p.images[0]) || fallbackForType;
-          const distBadge =
-            typeof p._distanceKm === "number"
-              ? `<span class="badge badge-dist">يبعد ${p._distanceKm.toFixed(1)} كم عنك</span>`
-              : "";
-          const weeklyPerk =
-            p.prices.regular >= 2500
-              ? `<span class="badge badge-perk">خصم 10% لإقامة 5+ ليالٍ</span>`
-              : "";
-
-          return `
-            <article class="prop-card">
-              <img class="prop-img" src="${coverImg}" alt="${escapeHtml(p.title)}" onerror="this.onerror=null;this.src='${fallbackForType}';" />
-              <div class="prop-body">
-                <div>
-                  <div class="badges-row">
-                    <span class="badge badge-available">متاح</span>
-                    <span class="badge badge-type">${escapeHtml(p.type)}</span>
-                    ${distBadge}
-                    ${weeklyPerk}
-                  </div>
-                  <h3 style="font-size:1.06rem; margin-bottom:6px;">${escapeHtml(p.title)}</h3>
-                  <p style="font-size:0.89rem; color:var(--muted); margin-bottom:10px;">
-                    ${escapeHtml(p.description)}
-                  </p>
-                  <div class="hint" style="margin-bottom:10px;">
-                    الكاري: <strong>${escapeHtml(p.ownerName || "مالك موثق")}</strong> • GPS: ${p.gps.lat.toFixed(4)}, ${p.gps.lng.toFixed(4)}
-                  </div>
-                  <div class="prices-box">
-                    <div><span>عادي</span><strong>${p.prices.regular} دج</strong></div>
-                    <div><span>الصيف</span><strong>${p.prices.summer} دج</strong></div>
-                    <div><span>العطل</span><strong>${p.prices.holiday} دج</strong></div>
-                  </div>
-                </div>
-
-                <div class="card-actions">
-                  <button type="button" class="btn btn-primary" onclick="openBookingModal('${p.id}')">
-                    احجز الآن
-                  </button>
-                  <button type="button" class="btn btn-chat" onclick="openChatModal('${p.id}')">
-                    دردشة مع الكاري
-                  </button>
-                </div>
-              </div>
-            </article>
-          `;
-        })
-        .join("");
-    }
-
-    document.getElementById("findNearbyBtn").addEventListener("click", () => {
-      const statusEl = document.getElementById("nearbyStatus");
-      if (!navigator.geolocation) {
-        statusEl.textContent = "المتصفح لا يدعم تحديد الموقع الجغرافي.";
-        return;
-      }
-      statusEl.textContent = "جارٍ تحديد موقعك الحالي للبحث عن أقرب الشقق المتاحة...";
-
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-          document.getElementById("clearNearbyBtn").style.display = "inline-flex";
-          statusEl.textContent = `تم ترتيب الشقق المتاحة من الأقرب إلى موقعك (${userCoords.lat.toFixed(4)}, ${userCoords.lng.toFixed(4)}).`;
-          renderBrowseSection();
-        },
-        (err) => {
-          statusEl.textContent = `تعذر تحديد موقعك (${err.message}). فعّل خدمة الموقع وأعد المحاولة.`;
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-      );
-    });
-
-    document.getElementById("clearNearbyBtn").addEventListener("click", () => {
-      userCoords = null;
-      document.getElementById("clearNearbyBtn").style.display = "none";
-      document.getElementById("nearbyStatus").textContent = "";
-      renderBrowseSection();
-    });
-
-    document.getElementById("captureGpsBtn").addEventListener("click", () => {
-      const statusEl = document.getElementById("gpsStatus");
-      if (!navigator.geolocation) {
-        statusEl.className = "gps-status err";
-        statusEl.textContent = "المتصفح لا يدعم خدمة تحديد الموقع الجغرافي GPS.";
-        return;
-      }
-      statusEl.className = "gps-status";
-      statusEl.textContent = "جارٍ التقاط موقع المنزل الآن عبر GPS...";
-
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          capturedGps = {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-            accuracy: Math.round(pos.coords.accuracy)
-          };
-          document.getElementById("propLat").value = capturedGps.lat.toFixed(6);
-          document.getElementById("propLng").value = capturedGps.lng.toFixed(6);
-          document.getElementById("propAcc").value = `${capturedGps.accuracy} م`;
-          statusEl.className = "gps-status ok";
-          statusEl.textContent = `تم توثيق الموقع بدقة ${capturedGps.accuracy} متر (مقفل ضد التعديل اليدوي).`;
-        },
-        (err) => {
-          capturedGps = null;
-          document.getElementById("propLat").value = "";
-          document.getElementById("propLng").value = "";
-          document.getElementById("propAcc").value = "";
-          statusEl.className = "gps-status err";
-          statusEl.textContent = `تعذر التقاط GPS (${err.message}). تأكد من تفعيل الموقع والسماح للمتصفح.`;
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-      );
-    });
-
-    document.getElementById("propImages").addEventListener("change", async (e) => {
-      const files = Array.from(e.target.files || []);
-      uploadedPropImages = [];
-      const preview = document.getElementById("imagePreview");
-      preview.innerHTML = "";
-      for (const file of files) {
-        const dataUrl = await compressImageFile(file, 900, 0.78);
-        uploadedPropImages.push(dataUrl);
-        const img = document.createElement("img");
-        img.src = dataUrl;
-        img.alt = file.name;
-        preview.appendChild(img);
-      }
-    });
-
-    document.getElementById("addPropertyForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!capturedGps) {
-        alert("يرجى الضغط على زر (التقاط موقع المنزل الآن عبر GPS) أولاً لتوثيق الموقع الحقيقي.");
-        return;
-      }
-
-      const chosenType = document.getElementById("propType").value;
-      const defaultTypePhoto = chosenType === "فيلا" ? IMG_PICINE : IMG_BLOC;
-
-      const newProp = {
-        id: "prop-" + Date.now(),
-        title: document.getElementById("propTitle").value.trim(),
-        type: chosenType,
-        ownerName: document.getElementById("ownerNameInput").value.trim(),
-        status: document.getElementById("propStatus").value,
-        description: document.getElementById("propDesc").value.trim(),
-        prices: {
-          regular: Number(document.getElementById("priceRegular").value),
-          summer: Number(document.getElementById("priceSummer").value),
-          holiday: Number(document.getElementById("priceHoliday").value)
-        },
-        bookedRanges: [],
-        gps: { ...capturedGps },
-        images: uploadedPropImages.length > 0 ? [...uploadedPropImages] : [defaultTypePhoto]
-      };
-
-      properties.unshift(newProp);
-      await StorageAdapter.saveProperties(properties);
-
-      e.target.reset();
-      capturedGps = null;
-      uploadedPropImages = [];
-      document.getElementById("imagePreview").innerHTML = "";
-      const statusEl = document.getElementById("gpsStatus");
-      statusEl.className = "gps-status";
-      statusEl.textContent = "تم نشر الإعلان. التقط GPS لإضافة منزل آخر.";
-
-      renderAll();
-      switchTab("browse");
-    });
-
-    function renderOwnerSection() {
-      const tbody = document.getElementById("ownerPropertiesBody");
-      tbody.innerHTML = properties
-        .map((p) => {
-          const isAvailable = p.status === "available";
-          const ranges = p.bookedRanges || [];
-          const rangesHtml =
-            ranges.length > 0
-              ? ranges
-                  .map(
-                    (r, idx) => `
-                  <span class="booked-chip">
-                    ${r.from} → ${r.to} (${escapeHtml(r.label || "محجوز")})
-                    <button type="button" onclick="removeBookedRange('${p.id}', ${idx})"
-                      style="background:none; border:none; color:inherit; font-weight:800; cursor:pointer; margin-right:4px;">×</button>
-                  </span>
-                `
-                  )
-                  .join("")
-              : `<span class="hint">لا توجد فترات مضافة في الرزنامة</span>`;
-
-          return `
-            <tr>
-              <td>
-                <strong>${escapeHtml(p.title)}</strong><br/>
-                <span class="hint">${escapeHtml(p.type)} • ${p.prices.regular}/${p.prices.summer}/${p.prices.holiday} دج</span>
-              </td>
-              <td>
-                <span class="badge ${isAvailable ? "badge-available" : "badge-busy"}">
-                  ${isAvailable ? "متاح" : "مشغول"}
-                </span>
-              </td>
-              <td>
-                <button
-                  type="button"
-                  class="btn btn-sm ${isAvailable ? "btn-danger" : "btn-success"}"
-                  onclick="togglePropertyStatus('${p.id}')"
-                >
-                  تحويل إلى ${isAvailable ? "مشغول" : "متاح"}
-                </button>
-              </td>
-              <td>
-                <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-                  <input type="date" id="calFrom-${p.id}" style="width:auto; padding:6px 8px; font-size:0.84rem;" />
-                  <span class="hint">إلى</span>
-                  <input type="date" id="calTo-${p.id}" style="width:auto; padding:6px 8px; font-size:0.84rem;" />
-                  <select id="calAction-${p.id}" style="width:auto; padding:6px 8px; font-size:0.84rem;">
-                    <option value="busy">إغلاق الفترة (مشغول)</option>
-                    <option value="booked">تسجيل حجز مؤكد</option>
-                  </select>
-                  <button type="button" class="btn btn-sm btn-primary" onclick="addCalendarPeriod('${p.id}')">
-                    حفظ الفترة
-                  </button>
-                </div>
-                <div class="owner-schedule-box">
-                  <strong>الرزنامة المسجلة:</strong><br/>
-                  ${rangesHtml}
-                </div>
-              </td>
-            </tr>
-          `;
-        })
-        .join("");
-
-      const bookingsBody = document.getElementById("bookingsBody");
-      if (bookings.length === 0) {
-        bookingsBody.innerHTML = `
-          <tr><td colspan="5" style="text-align:center; color:var(--muted);">لا توجد حجوزات مسجلة حتى الآن.</td></tr>
-        `;
-        return;
-      }
-
-      bookingsBody.innerHTML = bookings
-        .map((b) => {
-          const methodLabel =
-            b.paymentMethod === "baridimob" ? "بريدي موب (BaridiMob)" : "الدفع عند الاستلام";
-          const receiptCell = b.receiptImage
-            ? `<br/><a href="${b.receiptImage}" target="_blank" rel="noopener">عرض صورة الوصل</a>`
-            : "";
-
-          return `
-            <tr>
-              <td><strong>${escapeHtml(b.propertyTitle)}</strong></td>
-              <td>${escapeHtml(b.renterName)}<br/><span class="hint">${escapeHtml(b.renterPhone)}</span></td>
-              <td>${b.checkIn} → ${b.checkOut} (${b.nights} ليالٍ — ${b.seasonLabel})</td>
-              <td><strong>${b.totalPrice} دج</strong></td>
-              <td>${methodLabel}${receiptCell}</td>
-            </tr>
-          `;
-        })
-        .join("");
-    }
-
-    async function togglePropertyStatus(propId) {
-      properties = properties.map((p) =>
-        p.id === propId ? { ...p, status: p.status === "available" ? "busy" : "available" } : p
-      );
-      await StorageAdapter.saveProperties(properties);
-      renderAll();
-    }
-
-    async function addCalendarPeriod(propId) {
-      const fromVal = document.getElementById(`calFrom-${propId}`).value;
-      const toVal = document.getElementById(`calTo-${propId}`).value;
-      const actionVal = document.getElementById(`calAction-${propId}`).value;
-
-      if (!fromVal || !toVal || toVal <= fromVal) {
-        alert("يرجى اختيار تاريخ بداية ونهاية صحيحين (تاريخ النهاية بعد البداية).");
-        return;
-      }
-
-      const label = actionVal === "booked" ? "حجز مؤكد" : "مشغول";
-      properties = properties.map((p) => {
-        if (p.id !== propId) return p;
-        const nextRanges = [...(p.bookedRanges || []), { from: fromVal, to: toVal, label }];
-        return { ...p, bookedRanges: nextRanges, status: "busy" };
-      });
-
-      await StorageAdapter.saveProperties(properties);
-      renderAll();
-    }
-
-    async function removeBookedRange(propId, index) {
-      properties = properties.map((p) => {
-        if (p.id !== propId) return p;
-        const nextRanges = (p.bookedRanges || []).filter((_, i) => i !== index);
-        return { ...p, bookedRanges: nextRanges };
-      });
-      await StorageAdapter.saveProperties(properties);
-      renderAll();
-    }
-
-    const bookingModal = document.getElementById("bookingModal");
-
-    function openBookingModal(propId) {
-      const prop = properties.find((p) => p.id === propId && p.status === "available");
-      if (!prop) {
-        alert("هذه الشقة غير متاحة حالياً.");
-        renderBrowseSection();
-        return;
-      }
-
-      currentBookingProp = prop;
-      document.getElementById("bookingPropId").value = prop.id;
-      document.getElementById("bookingModalTitle").textContent = `حجز: ${prop.title}`;
-
-      const today = new Date();
-      const tomorrow = new Date(today);
-      tomorrow.setDate(today.getDate() + 1);
-
-      const sFrom = document.getElementById("searchCheckIn").value;
-      const sTo = document.getElementById("searchCheckOut").value;
-
-      document.getElementById("checkInDate").value = sFrom || formatDateInput(today);
-      document.getElementById("checkOutDate").value = sTo && sTo > (sFrom || "") ? sTo : formatDateInput(tomorrow);
-      document.getElementById("seasonType").value = "regular";
-      document.getElementById("paymentMethod").value = "cod";
-      document.getElementById("baridiMobFields").style.display = "none";
-      document.getElementById("receiptImage").required = false;
-      document.getElementById("receiptImage").value = "";
-      document.getElementById("receiptPreview").innerHTML = "";
-      uploadedReceiptBase64 = "";
-
-      recalculateBookingPrice();
-      bookingModal.classList.add("open");
-    }
-
-    function closeBookingModal() {
-      bookingModal.classList.remove("open");
-      currentBookingProp = null;
-    }
-
-    document.getElementById("closeBookingModal").addEventListener("click", closeBookingModal);
-    document.getElementById("cancelBookingBtn").addEventListener("click", closeBookingModal);
-
-    ["checkInDate", "checkOutDate", "seasonType"].forEach((id) => {
-      document.getElementById(id).addEventListener("change", recalculateBookingPrice);
-    });
-
-    function recalculateBookingPrice() {
-      if (!currentBookingProp) return;
-      const inVal = document.getElementById("checkInDate").value;
-      const outVal = document.getElementById("checkOutDate").value;
-      const season = document.getElementById("seasonType").value;
-
-      const rate = currentBookingProp.prices[season] || currentBookingProp.prices.regular;
-      let nights = 0;
-      if (inVal && outVal) {
-        const diffDays = Math.round(
-          (new Date(outVal + "T00:00:00") - new Date(inVal + "T00:00:00")) / (1000 * 60 * 60 * 24)
-        );
-        nights = diffDays > 0 ? diffDays : 0;
-      }
-
-      const rawTotal = nights * rate;
-      const hasDiscount = nights >= 5;
-      const finalTotal = hasDiscount ? Math.round(rawTotal * 0.9) : rawTotal;
-
-      document.getElementById("calcNights").textContent = nights;
-      document.getElementById("calcNightRate").textContent = rate;
-      document.getElementById("calcTotal").textContent = finalTotal;
-      document.getElementById("discountHint").textContent = hasDiscount
-        ? `تم تطبيق خصم إقامة 5 ليالٍ فأكثر (10%): وفّرت ${rawTotal - finalTotal} دج`
-        : "نصيحة: احجز 5 ليالٍ أو أكثر للحصول على خصم 10% تلقائياً.";
-    }
-
-    document.getElementById("paymentMethod").addEventListener("change", (e) => {
-      const isBaridi = e.target.value === "baridimob";
-      document.getElementById("baridiMobFields").style.display = isBaridi ? "block" : "none";
-      document.getElementById("receiptImage").required = isBaridi;
-    });
-
-    document.getElementById("receiptImage").addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      const preview = document.getElementById("receiptPreview");
-      preview.innerHTML = "";
-      uploadedReceiptBase64 = "";
-      if (!file) return;
-      uploadedReceiptBase64 = await compressImageFile(file, 900, 0.8);
-      const img = document.createElement("img");
-      img.src = uploadedReceiptBase64;
-      img.alt = "وصل الدفع";
-      preview.appendChild(img);
-    });
-
-    document.getElementById("bookingForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentBookingProp) return;
-
-      const inDate = document.getElementById("checkInDate").value;
-      const outDate = document.getElementById("checkOutDate").value;
-      const nights = Number(document.getElementById("calcNights").textContent);
-
-      if (nights <= 0) {
-        alert("يرجى اختيار تاريخ خروج لاحق لتاريخ الدخول.");
-        return;
-      }
-
-      const conflict = (currentBookingProp.bookedRanges || []).some((r) =>
-        hasRangeOverlap(inDate, outDate, r.from, r.to)
-      );
-      if (conflict) {
-        alert("هذه الفترة تتعارض مع فترة محجوزة مسبقاً في الرزنامة. اختر فترة أخرى.");
-        return;
-      }
-
-      const paymentMethod = document.getElementById("paymentMethod").value;
-      if (paymentMethod === "baridimob" && !uploadedReceiptBase64) {
-        alert("يرجى رفع صورة وصل الدفع عبر بريدي موب قبل تأكيد الحجز.");
-        return;
-      }
-
-      const season = document.getElementById("seasonType").value;
-      const seasonLabels = {
-        regular: "الأيام العادية",
-        summer: "فصل الصيف",
-        holiday: "العطل والأعياد"
-      };
-      const totalPrice = Number(document.getElementById("calcTotal").textContent);
-
-      bookings.unshift({
-        id: "book-" + Date.now(),
-        propertyId: currentBookingProp.id,
-        propertyTitle: currentBookingProp.title,
-        renterName: document.getElementById("renterName").value.trim(),
-        renterPhone: document.getElementById("renterPhone").value.trim(),
-        checkIn: inDate,
-        checkOut: outDate,
-        nights,
-        season,
-        seasonLabel: seasonLabels[season],
-        totalPrice,
-        paymentMethod,
-        receiptImage: paymentMethod === "baridimob" ? uploadedReceiptBase64 : ""
-      });
-      await StorageAdapter.saveBookings(bookings);
-
-      properties = properties.map((p) => {
-        if (p.id !== currentBookingProp.id) return p;
-        const nextRanges = [
-          ...(p.bookedRanges || []),
-          { from: inDate, to: outDate, label: "محجوز" }
-        ];
-        return { ...p, bookedRanges: nextRanges, status: "busy" };
-      });
-      await StorageAdapter.saveProperties(properties);
-
-      document.getElementById("bookingForm").reset();
-      closeBookingModal();
-      renderAll();
-      alert("تم تأكيد الحجز وإضافة الفترة للرزنامة، وأصبحت حالة الشقة «مشغول» فتم إخفاؤها من المتاح.");
-    });
-
-    const chatModal = document.getElementById("chatModal");
-
-    function openChatModal(propId) {
-      const prop = properties.find((p) => p.id === propId);
-      if (!prop) return;
-      currentChatProp = prop;
-      document.getElementById("chatModalTitle").textContent = `دردشة مع الكاري: ${prop.ownerName || "المالك"}`;
-      document.getElementById("chatSubtitle").textContent = prop.title;
-      renderChatMessages();
-      chatModal.classList.add("open");
-    }
-
-    function renderChatMessages() {
-      if (!currentChatProp) return;
-      const box = document.getElementById("chatMessages");
-      const list = chatsByProp[currentChatProp.id] || [];
-
-      if (list.length === 0) {
-        box.innerHTML = `
-          <div class="hint" style="text-align:center; margin:auto;">
-            ابدأ المحادثة مع الكاري للسؤال عن توفر الشقة، الوصول للموقع، أو تفاصيل الإقامة.
-          </div>
-        `;
-        return;
-      }
-
-      box.innerHTML = list
-        .map(
-          (m) => `
-          <div class="msg ${m.sender === "owner" ? "msg-owner" : "msg-guest"}">
-            <div>${escapeHtml(m.text)}</div>
-            <span class="msg-time">${m.sender === "owner" ? "الكاري" : "أنت"} • ${escapeHtml(m.time)}</span>
-          </div>
-        `
-        )
-        .join("");
-      box.scrollTop = box.scrollHeight;
-    }
-
-    document.getElementById("closeChatModal").addEventListener("click", () => {
-      chatModal.classList.remove("open");
-      currentChatProp = null;
-    });
-
-    document.getElementById("chatForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (!currentChatProp) return;
-      const input = document.getElementById("chatInput");
-      const text = input.value.trim();
-      if (!text) return;
-
-      const propId = currentChatProp.id;
-      const nowTime = new Date().toLocaleTimeString("ar-DZ", { hour: "2-digit", minute: "2-digit" });
-      if (!chatsByProp[propId]) chatsByProp[propId] = [];
-
-      chatsByProp[propId].push({ sender: "guest", text, time: nowTime });
-      chatsByProp[propId].push({
-        sender: "owner",
-        text: "أهلاً بك! الشقة متاحة حالياً ويمكنك تأكيد الفترة عبر الرزنامة أو الحجز مباشرة.",
-        time: nowTime
-      });
-
-      await StorageAdapter.saveChats(chatsByProp);
-      input.value = "";
-      renderChatMessages();
-    });
-
-    function switchTab(tabName) {
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.tab === tabName);
-      });
-      document.querySelectorAll(".section").forEach((sec) => {
-        sec.classList.toggle("active", sec.id === `tab-${tabName}`);
-      });
-      if (tabName === "browse") {
-        setTimeout(() => map.invalidateSize(), 120);
-      }
-    }
-
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-    });
-
-    ["filterType", "searchCheckIn", "searchCheckOut"].forEach((id) => {
-      document.getElementById(id).addEventListener("change", renderBrowseSection);
-    });
-
-    document.getElementById("resetDemoBtn").addEventListener("click", async () => {
-      if (!confirm("هل تريد استعادة البيانات التجريبية وحذف التعديلات المحلية؟")) return;
-      userCoords = null;
-      document.getElementById("clearNearbyBtn").style.display = "none";
-      document.getElementById("nearbyStatus").textContent = "";
-      await StorageAdapter.resetAll();
-      await initData();
-    });
-
-    function compressImageFile(file, maxWidth = 900, quality = 0.78) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = reject;
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = reject;
-          img.onload = () => {
-            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-            const canvas = document.createElement("canvas");
-            canvas.width = Math.round(img.width * scale);
-            canvas.height = Math.round(img.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function formatDateInput(dateObj) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
-      const d = String(dateObj.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
-
-    function renderAll() {
-      renderBrowseSection();
-      renderOwnerSection();
-    }
-
-    async function initData() {
-      properties = await StorageAdapter.getProperties();
-      bookings = await StorageAdapter.getBookings();
-      chatsByProp = await StorageAdapter.getChats();
-      renderAll();
-    }
-
-    initData();
-  </script>
+        // Populate 58 Wilayas dropdowns
+        function populateWilayas() {
+            const tenantSelect = document.getElementById('wilayaSelect');
+            const ownerSelect = document.getElementById('ownerWilayaSelect');
+            
+            wilayas58.forEach(w => {
+                const optionText = `${w.code} - ${w.ar} (${w.fr})`;
+                tenantSelect.innerHTML += `<option value="${w.code}">${optionText}</option>`;
+                ownerSelect.innerHTML += `<option value="${w.code}">${optionText}</option>`;
+            });
+        }
+
+        // Initialize GPS Map with Radius Filter
+        function initMap() {
+            map = L.map('map').setView([35.5, 3.5], 6);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap | Dari DZ GPS'
+            }).addTo(map);
+
+            markersLayer = L.layerGroup().addTo(map);
+
+            // Click on map to set GPS search center & radius
+            map.on('click', (e) => {
+                searchCenter = [e.latlng.lat, e.latlng.lng];
+                isRadiusActive = true;
+                drawRadiusCircle();
+                filterProperties();
+            });
+
+            updateMapMarkers(properties);
+        }
+
+        function drawRadiusCircle() {
+            if (radiusCircle) map.removeLayer(radiusCircle);
+            radiusCircle = L.circle(searchCenter, {
+                color: '#D21034',
+                fillColor: '#006233',
+                fillOpacity: 0.15,
+                radius: searchRadiusKm * 1000
+            }).addTo(map);
+        }
+
+        function updateRadius(val) {
+            searchRadiusKm = parseInt(val);
+            document.getElementById('radiusValue').innerText = `${val} كم`;
+            if (isRadiusActive) {
+                drawRadiusCircle();
+                filterProperties();
+            }
+        }
+
+        function locateUserGPS() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(pos => {
+                    searchCenter = [pos.coords.latitude, pos.coords.longitude];
+                    isRadiusActive = true;
+                    map.setView(searchCenter, 10);
+                    drawRadiusCircle();
+                    filterProperties();
+                }, () => {
+                    alert("يرجى تفعيل صلاحية الموقع GPS في المتصفح.");
+                });
+            }
+        }
+
+        function updateMapMarkers(list) {
+            markersLayer.clearLayers();
+            list.forEach(prop => {
+                const marker = L.marker([prop.lat, prop.lng]).addTo(markersLayer);
+                marker.bindPopup(`
+                    <div style="text-align:right; font-family:Cairo,sans-serif;">
+                        <strong style="color:#006233;">${prop.title}</strong><br>
+                        <span>${prop.dailyPrice.toLocaleString()} دج / ليلة</span><br>
+                        <button onclick="openBookingModal(${prop.id})" style="margin-top:5px; background:#006233; color:white; border:none; padding:3px 8px; border-radius:5px; cursor:pointer;">احجز الآن</button>
+                    </div>
+                `);
+            });
+        }
+
+        // Haversine Distance Calculation (in KM)
+        function getDistanceKm(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
+        }
+
+        // Filter & Render Properties
+        function filterProperties() {
+            const wilaya = document.getElementById('wilayaSelect').value;
+            const type = document.getElementById('typeSelect').value;
+            const negotiable = document.getElementById('negotiableSelect').value;
+
+            const filtered = properties.filter(p => {
+                const matchWilaya = wilaya === 'all' || p.wilayaCode === wilaya;
+                const matchType = type === 'all' || p.type === type;
+                const matchNeg = negotiable === 'all' || p.negotiable === negotiable;
+                const matchRadius = !isRadiusActive || getDistanceKm(searchCenter[0], searchCenter[1], p.lat, p.lng) <= searchRadiusKm;
+                return matchWilaya && matchType && matchNeg && matchRadius;
+            });
+
+            renderProperties(filtered);
+            updateMapMarkers(filtered);
+        }
+
+        function renderProperties(list) {
+            const grid = document.getElementById('propertiesGrid');
+            const duration = document.getElementById('durationSelect').value;
+            document.getElementById('resultsCount').innerText = `${list.length} عقارات`;
+
+            if (list.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border">
+                    <i class="fa-solid fa-house-circle-xmark text-4xl text-gray-300 mb-3"></i>
+                    <p class="font-bold text-gray-600">لا توجد عقارات مطابقة لبحثك حالياً.</p>
+                    <button onclick="resetFilters()" class="mt-3 text-xs bg-dzGreen text-white px-4 py-2 rounded-lg">إعادة ضبط الفلاتر</button>
+                </div>`;
+                return;
+            }
+
+            grid.innerHTML = list.map(prop => {
+                // Calculate Daily / Weekly / Monthly price in DZD
+                let displayPrice = prop.dailyPrice;
+                let unitLabel = "ليلة";
+                if (duration === 'weekly') {
+                    displayPrice = Math.round(prop.dailyPrice * 6.5); // Weekly discount
+                    unitLabel = "أسبوع";
+                } else if (duration === 'monthly') {
+                    displayPrice = Math.round(prop.dailyPrice * 25); // Monthly discount
+                    unitLabel = "شهر";
+                }
+
+                const negBadge = prop.negotiable === 'negotiable'
+                    ? `<span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">قابل للتفاوض</span>`
+                    : `<span class="bg-gray-100 text-gray-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full">سعر ثابت</span>`;
+
+                return `
+                <div class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition duration-300 border border-gray-100 overflow-hidden flex flex-col">
+                    <div class="relative h-52 overflow-hidden">
+                        <img src="${prop.image}" alt="${prop.title}" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                        <span class="absolute top-3 right-3 bg-dzGreen text-white text-xs font-bold px-3 py-1 rounded-full shadow">
+                            ${prop.wilayaCode} - ${prop.wilayaName}
+                        </span>
+                        <span class="absolute top-3 left-3 bg-white/95 text-gray-800 text-xs font-bold px-2.5 py-1 rounded-lg shadow">
+                            ${prop.typeLabel}
+                        </span>
+                    </div>
+
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div>
+                            <div class="flex justify-between items-start gap-2 mb-2">
+                                <h3 class="font-bold text-gray-800 text-base leading-snug">${prop.title}</h3>
+                                <span class="flex items-center gap-1 text-xs font-bold text-amber-500 shrink-0">
+                                    <i class="fa-solid fa-star"></i> ${prop.rating}
+                                </span>
+                            </div>
+
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs text-gray-500"><i class="fa-solid fa-user-check text-dzGreen ml-1"></i> ${prop.owner}</span>
+                                ${negBadge}
+                            </div>
+
+                            <!-- Algerian Payment Badges -->
+                            <div class="flex flex-wrap gap-1.5 mb-4">
+                                ${prop.payments.map(pay => `<span class="text-[10px] bg-dzLight text-dzGreen font-bold px-2 py-0.5 rounded border border-dzGreen/20">${pay}</span>`).join('')}
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-gray-100 flex items-center justify-between">
+                            <div>
+                                <span class="text-lg font-extrabold text-dzGreen">${displayPrice.toLocaleString()} دج</span>
+                                <span class="text-xs text-gray-500">/ ${unitLabel}</span>
+                            </div>
+
+                            <div class="flex gap-2">
+                                <button onclick="openChatWith('${prop.owner}')" title="محادثة المؤجر" class="p-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition">
+                                    <i class="fa-regular fa-comment-dots"></i>
+                                </button>
+                                <button onclick="openBookingModal(${prop.id})" class="bg-dzGreen hover:bg-dzGreenDark text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow transition">
+                                    احجز الآن
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function resetFilters() {
+            document.getElementById('wilayaSelect').value = 'all';
+            document.getElementById('typeSelect').value = 'all';
+            document.getElementById('negotiableSelect').value = 'all';
+            isRadiusActive = false;
+            if (radiusCircle) map.removeLayer(radiusCircle);
+            filterProperties();
+        }
+
+        // Switch Role: Tenant vs Owner
+        function switchRole(role) {
+            const tenantView = document.getElementById('tenantView');
+            const ownerView = document.getElementById('ownerView');
+            const btnTenant = document.getElementById('btnRoleTenant');
+            const btnOwner = document.getElementById('btnRoleOwner');
+
+            if (role === 'tenant') {
+                tenantView.classList.remove('hidden');
+                ownerView.classList.add('hidden');
+                btnTenant.className = "px-5 py-2 rounded-full text-sm font-bold bg-dzGreen text-white shadow transition";
+                btnOwner.className = "px-5 py-2 rounded-full text-sm font-bold text-gray-600 hover:text-dzGreen transition";
+                setTimeout(() => map.invalidateSize(), 200);
+            } else {
+                tenantView.classList.add('hidden');
+                ownerView.classList.remove('hidden');
+                btnOwner.className = "px-5 py-2 rounded-full text-sm font-bold bg-dzGreen text-white shadow transition";
+                btnTenant.className = "px-5 py-2 rounded-full text-sm font-bold text-gray-600 hover:text-dzGreen transition";
+            }
+        }
+
+        // Owner: Add New Property
+        function handleAddProperty(e) {
+            e.preventDefault();
+            const wCode = document.getElementById('ownerWilayaSelect').value;
+            const wilayaObj = wilayas58.find(w => w.code === wCode);
+            const pType = document.getElementById('propType').value;
+            const typeMap = { apartment: "شقة", villa: "فيلا", rural: "منزل ريفي" };
+
+            const newProp = {
+                id: properties.length + 1,
+                title: document.getElementById('propTitle').value,
+                wilayaCode: wCode,
+                wilayaName: wilayaObj.ar,
+                type: pType,
+                typeLabel: typeMap[pType],
+                dailyPrice: parseInt(document.getElementById('propPriceDaily').value),
+                negotiable: document.getElementById('propNegotiable').value,
+                owner: "أنت (المؤجر)",
+                rating: 5.0,
+                lat: wilayaObj.lat + (Math.random() - 0.5) * 0.05,
+                lng: wilayaObj.lng + (Math.random() - 0.5) * 0.05,
+                image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80",
+                payments: ["BaridiMob", "CCP", "CIB", "الذهبية"]
+            };
+
+            properties.unshift(newProp);
+            e.target.reset();
+            switchRole('tenant');
+            filterProperties();
+            alert("تم نشر عقارك بنجاح على منصة داري DZ!");
+        }
+
+        // Booking Modal & Calendar Logic
+        function openBookingModal(propId) {
+            selectedProperty = properties.find(p => p.id === propId);
+            document.getElementById('modalPropTitle').innerText = selectedProperty.title;
+            document.getElementById('modalPropLocation').innerText = `${selectedProperty.wilayaCode} - ${selectedProperty.wilayaName} • المؤجر: ${selectedProperty.owner}`;
+            
+            const negBox = document.getElementById('negotiateBox');
+            if (selectedProperty.negotiable === 'negotiable') {
+                negBox.classList.remove('hidden');
+            } else {
+                negBox.classList.add('hidden');
+            }
+
+            calculateTotal();
+            document.getElementById('bookingModal').classList.remove('hidden');
+        }
+
+        function closeBookingModal() {
+            document.getElementById('bookingModal').classList.add('hidden');
+        }
+
+        function calculateTotal() {
+            if (!selectedProperty) return;
+            const d1 = new Date(document.getElementById('checkInDate').value);
+            const d2 = new Date(document.getElementById('checkOutDate').value);
+            const diffDays = Math.max(1, Math.ceil((d2 - d1) / (1000 * 60 * 60 * 24)));
+            
+            document.getElementById('totalDays').innerText = diffDays;
+            document.getElementById('totalPriceDZD').innerText = `${(diffDays * selectedProperty.dailyPrice).toLocaleString()} دج`;
+        }
+
+        function confirmBooking() {
+            const method = document.querySelector('input[name="paymentMethod"]:checked').value;
+            const total = document.getElementById('totalPriceDZD').innerText;
+            closeBookingModal();
+            alert(`تم تأكيد طلب الحجز بنجاح!\nالمبلغ: ${total}\nوسيلة الدفع المختارة: ${method}\nسيتم إرسال وصل الدفع ورقم المؤجر في المحادثة.`);
+            openChatWith(selectedProperty.owner);
+        }
+
+        // Real-time Chat Logic
+        function toggleChat() {
+            document.getElementById('chatDrawer').classList.toggle('hidden');
+        }
+
+        function openChatWith(ownerName) {
+            document.getElementById('chatOwnerName').innerText = `${ownerName} (مؤجر)`;
+            document.getElementById('chatDrawer').classList.remove('hidden');
+        }
+
+        function sendOfferToChat() {
+            const offer = document.getElementById('offerPrice').value;
+            if (!offer) return;
+            closeBookingModal();
+            openChatWith(selectedProperty.owner);
+            appendMessage(`مرحباً، أقترح سعر ${parseInt(offer).toLocaleString()} دج لليلة الواحدة لعقار "${selectedProperty.title}". هل يناسبك؟`, true);
+        }
+
+        function sendChatMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chatInput');
+            if (!input.value.trim()) return;
+            appendMessage(input.value, true);
+            input.value = '';
+
+            // Simulated Instant Owner Reply
+            setTimeout(() => {
+                appendMessage("شكراً لتواصلك! العقار متاح في هذه التواريخ ويمكنك الدفع عبر BaridiMob أو الذهبية.", false);
+            }, 1000);
+        }
+
+        function appendMessage(text, isUser) {
+            const container = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = isUser
+                ? "bg-dzGreen text-white p-3 rounded-xl rounded-tl-none shadow-sm max-w-[85%] mr-auto"
+                : "bg-white text-gray-700 p-3 rounded-xl rounded-tr-none shadow-sm border border-gray-100 max-w-[85%]";
+            div.innerHTML = `<p>${text}</p><span class="text-[10px] opacity-75 mt-1 block">الآن</span>`;
+            container.appendChild(div);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Toggle Map Visibility
+        function toggleMapSection() {
+            const sec = document.getElementById('mapSection');
+            sec.classList.toggle('hidden');
+            if (!sec.classList.contains('hidden')) {
+                setTimeout(() => map.invalidateSize(), 200);
+            }
+        }
+
+        // Language RTL/LTR Toggle (Arabic <-> French)
+        function toggleLanguage() {
+            const html = document.documentElement;
+            const body = document.body;
+            const label = document.getElementById('langLabel');
+
+            if (html.dir === 'rtl') {
+                html.dir = 'ltr';
+                html.lang = 'fr';
+                body.setAttribute('dir', 'ltr');
+                label.innerText = 'العربية (RTL)';
+                document.querySelector('[data-i18n="tagline"]').innerText = 'Location de logements - 58 Wilayas';
+                document.querySelector('[data-i18n="roleTenant"]').innerText = 'Locataire (Rechercher)';
+                document.querySelector('[data-i18n="roleOwner"]').innerText = 'Propriétaire (Publier)';
+            } else {
+                html.dir = 'rtl';
+                html.lang = 'ar';
+                body.setAttribute('dir', 'rtl');
+                label.innerText = 'Français (LTR)';
+                document.querySelector('[data-i18n="tagline"]').innerText = 'كراء المنازل عبر 58 ولاية';
+                document.querySelector('[data-i18n="roleTenant"]').innerText = 'مستأجر (بحث وحجز)';
+                document.querySelector('[data-i18n="roleOwner"]').innerText = 'مؤجر (أضف عقارك)';
+            }
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        }
+    </script>
 </body>
 </html>
